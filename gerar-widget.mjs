@@ -12,7 +12,8 @@ const { empresas, etfs, top } = vm.runInContext('({ empresas: E, etfs: window.ET
 const curto = n => n.replace(/,? (Inc\.|Corporation|Company Limited|Incorporated|& Co\.|plc|S\.A\.)/g, '').trim();
 const todos = { ...empresas.dados, ...Object.fromEntries(etfs.dados.map(e => [e.t, e])) };
 const meus = JSON.parse(ler('./meus.json')).map(t => todos[t]).filter(Boolean)
-  .map(e => ({ nome: curto(e.nome), preco: e.preco, moeda: e.moeda, dia: e.d1 }));
+  .map(e => ({ nome: curto(e.nome), preco: e.preco, moeda: e.moeda, dia: e.d1,
+    graf: (e.hist ?? []).slice(-53).map(p => p[1]) }));
 
 writeFileSync(new URL('./widget.json', import.meta.url), JSON.stringify({
   atualizado: empresas.atualizado, meus,
