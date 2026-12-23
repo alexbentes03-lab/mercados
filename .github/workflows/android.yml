@@ -18,13 +18,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Ícone e APK
+      - name: APK
         env:
           SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
         run: |
-          node fazer-icones.mjs
-          mkdir -p widgets/android/app/src/main/res/drawable
-          cp icone-192.png widgets/android/app/src/main/res/drawable/icone.png
           gradle -p widgets/android assembleDebug
           cp widgets/android/app/build/outputs/apk/debug/app-debug.apk mercados.apk
       - name: Publicar para descarregar no telemóvel
