@@ -1,0 +1,15 @@
+plugins { id 'com.android.application' version '8.5.2' }
+
+android {
+    namespace 'pt.mercados.widget'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'pt.mercados.widget'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+        // o endereço do site é passado pelo GitHub ao construir a app
+        resValue 'string', 'site', (System.getenv('SITE') ?: 'https://example.com/')
+    }
+}
