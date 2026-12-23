@@ -1,6 +1,6 @@
 // Widget do Painel de mercados para iPhone, com a app gratuita Scriptable.
 // Troca o endereço abaixo pelo do teu site.
-const SITE = 'https://UTILIZADOR.github.io/REPOSITORIO/';
+const SITE = 'https://alexbentes03-lab.github.io/mercados/';
 
 const pct = x => (x > 0 ? '+' : '') + (x * 100).toFixed(1).replace('.', ',') + '%';
 const verde = new Color('#3ec25a'), vermelho = new Color('#f07172'), cinza = new Color('#9aa3a9');
