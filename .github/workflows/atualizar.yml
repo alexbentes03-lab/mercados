@@ -1,0 +1,28 @@
+name: Atualizar dados
+on:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,37 7-21 * * 1-5'   # de meia em meia hora, dias úteis (hora UTC)
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node atualizar.mjs && node atualizar-empresas.mjs && node gerar-widget.mjs && node fazer-icones.mjs
+      - run: mkdir site && cp painel.html index.html regras.js dados.js empresas.js etfs.js widget.json manifest.webmanifest icone-*.png site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
