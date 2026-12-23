@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Os meus mercados</title>
+<style>
+  :root { color-scheme: dark; --bg:#0f1113; --surface:#181b1e; --text:#eceeef; --muted:#9aa3a9; --grid:#272c31;
+    --sp:#338ced; --world:#e76624; --bonds:#00a888; --ref:#8c8c88; --mix:#9887ef; }
+  select { font:inherit; background:var(--surface); color:var(--text); border:1px solid var(--grid); border-radius:6px; padding:2px 6px; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui, sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:24px; margin:0; } h2 { font-size:16px; margin:0 0 4px; }
+  p { margin:4px 0; } .muted { color:var(--muted); font-size:13px; }
+  section { background:var(--surface); border-radius:10px; padding:16px; margin-top:16px; }
+  .filtros { display:flex; gap:6px; flex-wrap:wrap; margin-top:16px; }
+  button { font:inherit; padding:4px 12px; border-radius:6px; border:1px solid var(--grid); background:var(--surface); color:var(--text); cursor:pointer; }
+  button[aria-pressed="true"] { background:var(--text); color:var(--surface); }
+  .legenda { display:flex; gap:16px; flex-wrap:wrap; font-size:13px; margin:6px 0; }
+  .legenda i { display:inline-block; width:14px; height:3px; margin-right:6px; vertical-align:middle; }
+  .grafico { position:relative; } svg { display:block; width:100%; height:auto; overflow:visible; }
+  svg text { fill:var(--muted); font-size:11px; }
+  .dica { position:absolute; top:0; pointer-events:none; background:var(--surface); border:1px solid var(--grid); border-radius:6px; padding:6px 8px; font-size:12px; white-space:nowrap; display:none; }
+  .tabela { overflow-x:auto; } table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; font-size:14px; }
+  th, td { padding:6px 8px; text-align:right; border-bottom:1px solid var(--grid); } th:first-child, td:first-child { text-align:left; }
+  th { font-weight:600; font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Os meus mercados</h1>
+  <p class="muted" id="sub"></p>
+  <div class="filtros" id="filtros"></div>
+
+  <section>
+    <h2>Quanto valeriam hoje 10 000 €</h2>
+    <p class="muted">Investidos de uma só vez no início do período. Antes de impostos.</p>
+    <div id="g-valor"></div>
+  </section>
+  <section>
+    <h2>Quedas desde o máximo anterior</h2>
+    <p class="muted">Quanto terias visto "desaparecer" em cada momento. É a medida de risco mais fácil de sentir.</p>
+    <div id="g-queda"></div>
+  </section>
+  <section>
+    <h2>Resumo do período</h2>
+    <div class="tabela" id="resumo"></div>
+    <p class="muted">Os custos anuais (TER) já estão descontados nos preços. Volatilidade: quanto o valor oscila num ano típico.</p>
+  </section>
+  <section>
+    <h2>E se misturares ações com obrigações?</h2>
+    <p class="muted">10 000 € no início do período, com as proporções repostas uma vez por ano. Sem custos de transação nem impostos.</p>
+    <p>
+      <label>Ações: <select id="acao"><option value="sp500">S&amp;P 500</option><option value="world">Mundial (MSCI World)</option></select></label>
+    </p>
+    <p><label for="peso"><b id="peso-texto"></b></label><br>
+      <input type="range" id="peso" min="0" max="100" step="5" value="20" style="width:100%; max-width:360px" aria-label="Percentagem em obrigações"></p>
+    <div id="g-mistura"></div>
+    <div class="tabela" id="mistura-tabela"></div>
+    <p class="muted">Menos ações tende a dar quedas menores e também menos rendimento. A tabela mostra o que aconteceu neste período, não o que vai acontecer.</p>
+  </section>
+  <section>
+    <h2>Ano a ano</h2>
+    <div class="tabela" id="anos"></div>
+  </section>
+  <section>
+    <h2>Efeito do euro/dólar no S&amp;P 500</h2>
+    <p class="muted">O mesmo fundo, visto em euros (o teu caso) e em dólares. A diferença é o câmbio.</p>
+    <div id="g-cambio"></div>
+    <p id="cambio-texto"></p>
+  </section>
+  <section class="muted">
+    <p><b>Limites desta página.</b> O período comum começa no fim de 2017, por causa do fundo de obrigações, e por isso não inclui a crise de 2008, quando as ações caíram muito mais do que aqui se vê. O passado não garante o futuro.</p>
+    <p>O ETF mundial não é independente do S&amp;P 500: a maior parte são também empresas dos EUA. Se o teu ETF do S&amp;P 500 for de outra gestora ou distribuir dividendos, os valores diferem um pouco.</p>
+    <p>Dados: Yahoo Finance (fonte não oficial). TER: justETF, consultado em dezembro de 2026. Isto é informação, não é aconselhamento financeiro.</p>
+  </section>
+</main>
+
+<script src="dados.js"></script>
+<script>
+const ETF = [
+  { k:'sp500', nome:'S&P 500', isin:'IE00B5BMR087', ter:0.07, cor:'var(--sp)' },
+  { k:'world', nome:'Mundial (MSCI World)', isin:'IE00B4L5Y983', ter:0.20, cor:'var(--world)' },
+  { k:'bonds', nome:'Obrigações globais (cobertura em €)', isin:'IE00BDBRDM35', ter:0.10, cor:'var(--bonds)' },
+];
+const $ = id => document.getElementById(id);
+const pct = (x, sinal) => (sinal && x > 0 ? '+' : '') + ((Math.abs(x) < 0.0005 ? 0 : x) * 100).toLocaleString('pt-PT', { maximumFractionDigits:1, minimumFractionDigits:1 }) + '%';
+const eur = x => Math.round(x).toLocaleString('pt-PT', { useGrouping:'always' }) + ' €';
+const dataPT = d => d.split('-').reverse().join('/');
+
+if (!window.DADOS) { $('sub').textContent = 'Sem dados. Corre "node atualizar.mjs" nesta pasta e recarrega.'; throw new Error('sem dados'); }
+const S = window.DADOS.series;
+
+// Alinha várias séries nas datas em que todas têm preço
+function alinhar(chaves, desde) {
+  const mapas = chaves.map(k => new Map(S[k]));
+  const datas = S[chaves[0]].map(p => p[0]).filter(d => d >= desde && mapas.every(m => m.has(d)));
+  return { datas, v: mapas.map(m => datas.map(d => m.get(d))) };
+}
+const quedas = v => { let max = v[0]; return v.map(x => { max = Math.max(max, x); return x / max - 1; }); };
+function metricas(datas, v) {
+  const anos = (new Date(datas.at(-1)) - new Date(datas[0])) / 31557600000;
+  const r = v.slice(1).map((x, i) => x / v[i] - 1);
+  const m = r.reduce((a, b) => a + b, 0) / r.length;
+  const dp = Math.sqrt(r.reduce((a, b) => a + (b - m) ** 2, 0) / (r.length - 1));
+  return { total: v.at(-1) / v[0] - 1, anual: Math.pow(v.at(-1) / v[0], 1 / anos) - 1, anos,
+    vol: dp * Math.sqrt(r.length / anos), queda: Math.min(...quedas(v)) };
+}
+
+function grafico(el, datas, linhas, fmt) {
+  const W = 820, H = 260, E = 58, D = 8, T = 8, B = 22;
+  const t = datas.map(d => +new Date(d)), t0 = t[0], t1 = t.at(-1);
+  const todos = linhas.flatMap(l => l.v);
+  let min = Math.min(...todos), max = Math.max(...todos);
+  const bruto = (max - min) / 4 || 1, base = 10 ** Math.floor(Math.log10(bruto));
+  const passo = [1, 2, 2.5, 5, 10].map(f => f * base).find(p => p >= bruto);
+  min = Math.floor(min / passo) * passo; max = Math.ceil(max / passo) * passo;
+  const x = i => E + (t[i] - t0) / (t1 - t0) * (W - E - D);
+  const y = v => T + (max - v) / (max - min) * (H - T - B);
+  let s = '';
+  for (let v = min; v <= max + passo / 2; v += passo)
+    s += `<line x1="${E}" x2="${W-D}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${E-6}" y="${y(v)+4}" text-anchor="end">${fmt(v, true)}</text>`;
+  const anos = new Date(t1).getFullYear() - new Date(t0).getFullYear();
+  datas.forEach((d, i) => {
+    if (!i) return;
+    const novoAno = d.slice(0, 4) !== datas[i-1].slice(0, 4);
+    const novoMes = d.slice(0, 7) !== datas[i-1].slice(0, 7) && (+d.slice(5, 7) - 1) % 3 === 0;
+    if (anos >= 2 ? novoAno : novoMes) s += `<text x="${x(i)}" y="${H-6}" text-anchor="middle">${anos >= 2 ? d.slice(0, 4) : d.slice(5, 7) + '/' + d.slice(2, 4)}</text>`;
+  });
+  for (const l of linhas)
+    s += `<path d="${l.v.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('')}" fill="none" stroke="${l.cor}" stroke-width="2" stroke-linejoin="round"/>`;
+  s += `<line class="mira" y1="${T}" y2="${H-B}" stroke="var(--muted)" style="display:none"/>`;
+  el.innerHTML = `<div class="legenda">${linhas.map(l => `<span><i style="background:${l.cor}"></i>${l.nome}</span>`).join('')}</div>
+    <div class="grafico"><svg viewBox="0 0 ${W} ${H}">${s}</svg><div class="dica"></div></div>`;
+  const svg = el.querySelector('svg'), mira = el.querySelector('.mira'), dica = el.querySelector('.dica');
+  svg.onpointermove = ev => {
+    const caixa = svg.getBoundingClientRect();
+    const alvo = t0 + ((ev.clientX - caixa.left) / caixa.width * W - E) / (W - E - D) * (t1 - t0);
+    let i = 0; while (i < t.length - 1 && Math.abs(t[i+1] - alvo) <= Math.abs(t[i] - alvo)) i++;
+    mira.setAttribute('x1', x(i)); mira.setAttribute('x2', x(i)); mira.style.display = '';
+    dica.innerHTML = `<b>${dataPT(datas[i])}</b><br>` + linhas.map(l => `<span style="color:${l.cor}">●</span> ${l.nome}: ${fmt(l.v[i])}`).join('<br>');
+    dica.style.display = 'block';
+    const px = x(i) / W * caixa.width;
+    dica.style.left = (px + dica.offsetWidth + 12 > caixa.width ? px - dica.offsetWidth - 10 : px + 10) + 'px';
+  };
+  svg.onpointerleave = () => { mira.style.display = dica.style.display = 'none'; };
+}
+
+// Carteira com duas partes; volta às proporções escolhidas no início de cada ano
+function carteira(datas, acoes, obrig, pesoObrig) {
+  let ua, uo;
+  const repor = (total, i) => { ua = total * (1 - pesoObrig) / acoes[i]; uo = total * pesoObrig / obrig[i]; };
+  repor(10000, 0);
+  return datas.map((d, i) => {
+    const total = ua * acoes[i] + uo * obrig[i];
+    if (i && d.slice(0, 4) !== datas[i-1].slice(0, 4)) repor(total, i);
+    return total;
+  });
+}
+
+let periodo; // datas e preços do período escolhido
+function desenharMistura() {
+  const { datas, v } = periodo;
+  const chave = $('acao').value, j = ETF.findIndex(e => e.k === chave);
+  const peso = +$('peso').value, obrig = v[2];
+  $('peso-texto').textContent = `${100 - peso}% ações / ${peso}% obrigações`;
+  const escolhida = carteira(datas, v[j], obrig, peso / 100);
+  grafico($('g-mistura'), datas, [
+    { nome:'Só ações', cor:'var(--ref)', v:carteira(datas, v[j], obrig, 0) },
+    { nome:'A tua mistura', cor:'var(--mix)', v:escolhida },
+  ], eur);
+  const pesos = [...new Set([0, 20, 40, 60, peso])].sort((a, b) => a - b);
+  $('mistura-tabela').innerHTML = `<table><tr><th>Ações / obrigações</th><th>Rendimento por ano</th><th>10 000 € viraram</th><th>Maior queda</th><th>Volatilidade</th></tr>` +
+    pesos.map(p => {
+      const c = carteira(datas, v[j], obrig, p / 100), m = metricas(datas, c);
+      return `<tr${p === peso ? ' style="font-weight:600"' : ''}><td>${100 - p} / ${p}${p === peso ? ' (a tua)' : ''}</td><td>${m.anos >= 0.99 ? pct(m.anual, true) : '–'}</td><td>${eur(c.at(-1))}</td><td>${pct(m.queda)}</td><td>${pct(m.vol)}</td></tr>`;
+    }).join('') + '</table>';
+}
+$('peso').oninput = $('acao').onchange = () => desenharMistura();
+
+function desenhar(anosAtras) {
+  const chaves = ETF.map(e => e.k);
+  const fim = S.sp500.at(-1)[0];
+  let desde = '0';
+  if (anosAtras) { const d = new Date(fim); d.setFullYear(d.getFullYear() - anosAtras); desde = d.toISOString().slice(0, 10); }
+  const { datas, v } = alinhar(chaves, desde);
+  $('sub').textContent = `De ${dataPT(datas[0])} a ${dataPT(datas.at(-1))}. Dados obtidos em ${dataPT(window.DADOS.atualizado)}.`;
+
+  grafico($('g-valor'), datas, ETF.map((e, j) => ({ ...e, v: v[j].map(x => 10000 * x / v[j][0]) })), eur);
+  grafico($('g-queda'), datas, ETF.map((e, j) => ({ ...e, v: quedas(v[j]) })), x => pct(x));
+
+  const m = v.map(s => metricas(datas, s));
+  $('resumo').innerHTML = `<table><tr><th>ETF</th><th>Rendimento por ano</th><th>10 000 € viraram</th><th>Maior queda</th><th>Volatilidade</th><th>TER (custo anual em 10 000 €)</th></tr>` +
+    ETF.map((e, j) => `<tr><td>${e.nome}<br><span class="muted">${e.isin}</span></td><td>${m[j].anos >= 1 ? pct(m[j].anual, true) : '–'}</td><td>${eur(10000 * (1 + m[j].total))}</td><td>${pct(m[j].queda)}</td><td>${pct(m[j].vol)}</td><td>${e.ter.toLocaleString('pt-PT', { minimumFractionDigits:2 })}% (${eur(e.ter * 100)})</td></tr>`).join('') + '</table>';
+
+  periodo = { datas, v };
+  desenharMistura();
+
+  const c = alinhar(['sp500', 'sp500usd'], datas[0]);
+  const base = c.v.map(s => s.map(x => 100 * x / s[0]));
+  grafico($('g-cambio'), c.datas, [
+    { nome:'Em euros', cor:'var(--sp)', v:base[0] },
+    { nome:'Em dólares', cor:'var(--ref)', v:base[1] },
+  ], (x, eixo) => eixo ? String(Math.round(x)) : x.toLocaleString('pt-PT', { maximumFractionDigits:0 }));
+  const te = base[0].at(-1) / 100 - 1, tu = base[1].at(-1) / 100 - 1, fx = (1 + te) / (1 + tu) - 1;
+  $('cambio-texto').textContent = `No período: ${pct(te, true)} em euros e ${pct(tu, true)} em dólares. O câmbio ${fx >= 0 ? 'ajudou' : 'prejudicou'}: ${pct(fx, true)}.`;
+}
+
+// Ano a ano (todo o período comum; independente do filtro)
+(function () {
+  const { datas, v } = alinhar(ETF.map(e => e.k), '0');
+  const ultimo = {};
+  datas.forEach((d, i) => ultimo[d.slice(0, 4)] = i);
+  const anos = Object.keys(ultimo);
+  const linhas = anos.slice(1).map((a, n) => `<tr><td>${a}${a === datas.at(-1).slice(0, 4) ? ' (até ' + dataPT(datas.at(-1)).slice(0, 5) + ')' : ''}</td>` +
+    v.map(s => `<td>${pct(s[ultimo[a]] / s[ultimo[anos[n]]] - 1, true)}</td>`).join('') + '</tr>').reverse();
+  $('anos').innerHTML = `<table><tr><th>Ano</th>${ETF.map(e => `<th>${e.nome}</th>`).join('')}</tr>${linhas.join('')}</table>`;
+})();
+
+[['Tudo', 0], ['5 anos', 5], ['3 anos', 3], ['1 ano', 1]].forEach(([nome, n], i) => {
+  const b = document.createElement('button');
+  b.textContent = nome; b.setAttribute('aria-pressed', i === 0);
+  b.onclick = () => { $('filtros').querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b)); desenhar(n); };
+  $('filtros').appendChild(b);
+});
+desenhar(0);
+
+// quando aparece dentro do painel (separador ETFs): sem título próprio e com a altura comunicada ao painel
+if (window.parent !== window) {
+  document.querySelector('h1').hidden = true;
+  const main = document.querySelector('main');
+  main.style.cssText = 'max-width:none; padding:0 0 8px';
+  new ResizeObserver(() => parent.postMessage({ altura: Math.ceil(main.getBoundingClientRect().height) + 4 }, '*')).observe(main);
+}
+</script>
+</body>
+</html>

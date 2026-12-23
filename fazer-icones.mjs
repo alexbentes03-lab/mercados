@@ -1,0 +1,28 @@
+// Desenha o ícone da app (uma linha a subir) e grava os PNG.  Correr:  node fazer-icones.mjs
+import { writeFileSync } from 'node:fs';
+import { deflateSync } from 'node:zlib';
+
+const crcTab = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+const crc = b => { let c = 0xffffffff; for (const x of b) c = crcTab[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+function bloco(tipo, dados) {
+  const n = Buffer.alloc(4), s = Buffer.alloc(4), corpo = Buffer.concat([Buffer.from(tipo), dados]);
+  n.writeUInt32BE(dados.length); s.writeUInt32BE(crc(corpo));
+  return Buffer.concat([n, corpo, s]);
+}
+const pontos = [[0.18, 0.70], [0.38, 0.52], [0.52, 0.62], [0.82, 0.30]];
+function distancia(x, y, [ax, ay], [bx, by]) {
+  const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)));
+  return Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay));
+}
+for (const n of [180, 192, 512]) {
+  const linhas = Buffer.alloc(n * (n * 3 + 1));
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const d = Math.min(...pontos.slice(1).map((p, i) => distancia((x + 0.5) / n, (y + 0.5) / n, pontos[i], p)));
+    linhas.set(d < 0.045 ? [62, 194, 90] : [15, 17, 19], y * (n * 3 + 1) + 1 + x * 3);
+  }
+  const cab = Buffer.alloc(13);
+  cab.writeUInt32BE(n, 0); cab.writeUInt32BE(n, 4); cab.set([8, 2, 0, 0, 0], 8);
+  writeFileSync(new URL(`./icone-${n}.png`, import.meta.url), Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), bloco('IHDR', cab), bloco('IDAT', deflateSync(linhas)), bloco('IEND', Buffer.alloc(0))]));
+}
+console.log('icones gravados');

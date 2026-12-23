@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de mercados</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#0f1113">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mercados">
+<style>
+  :root { color-scheme: dark; --bg:#0f1113; --surface:#181b1e; --text:#eceeef; --muted:#9aa3a9; --line:#272c31; --zebra:#181b1e;
+    --up:#3ec25a; --down:#f07172; --accent:#4c9cf0; --cab:#20262b; --cab2:#1b2025; --destaque:#245f69; --destaque-fundo:#15282c; --aviso:#33290f; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 system-ui, sans-serif; }
+  main { max-width:1700px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { font-size:24px; margin:0; }
+  a { color:var(--accent); } .muted { color:var(--muted); font-size:13px; }
+  .up { color:var(--up); } .down { color:var(--down); }
+  button, select, input { font:inherit; padding:5px 12px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--text); }
+  button { cursor:pointer; } button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#06121f; font-weight:600; }
+  button:hover, tbody tr.linha:hover td { filter:brightness(1.25); }
+  .barra { display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; align-items:center; }
+  #setores button { font-size:16px; padding:8px 16px; }
+  .passos { background:var(--surface); border-radius:12px; padding:10px 14px; margin-top:12px; display:flex; gap:6px 24px; flex-wrap:wrap; font-size:14px; }
+  .resumo { margin:12px 0 8px; }
+  .caixa-tabela { overflow:auto; max-height:75vh; background:var(--surface); border:1px solid var(--line); border-radius:10px; }
+  table { border-collapse:separate; border-spacing:0; width:100%; font-size:13.5px; font-variant-numeric:tabular-nums; }
+  th, td { padding:10px 8px;border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
+  thead { position:sticky; top:0; z-index:3; }
+  thead th { background:var(--cab); color:#fff; font-weight:600; text-align:center; vertical-align:bottom; white-space:normal; }
+  thead tr.grupos th { background:var(--cab2); border-left:2px solid var(--surface); padding:5px; }
+  thead th[data-k] { cursor:pointer; min-width:60px; }
+  thead th small { display:block; font-weight:400; font-size:11px; opacity:.8; }
+  thead th.pot { background:var(--destaque); }
+  td.pot { background:var(--destaque-fundo); font-weight:700; }
+  .emp-col { position:sticky; left:0; z-index:1; text-align:left; min-width:190px; max-width:220px; }
+  thead .emp-col { z-index:4; }
+  tbody td { background:var(--surface); }
+  tbody tr.par td { background:var(--zebra); } tbody tr.par td.pot, tbody tr td.pot { background:var(--destaque-fundo); }
+  tbody tr.linha { cursor:pointer; } 
+  .nome { display:inline-block; max-width:160px; overflow:hidden; text-overflow:ellipsis; vertical-align:bottom; font-weight:600; }
+  .tic { display:block; padding-left:26px; color:var(--muted); font-size:11px; }
+  .estrela { border:0; background:none; padding:0 6px 0 0; font-size:17px; color:var(--muted); }
+  .estrela.on { color:#e8a000; }
+  tfoot td { background:var(--surface); font-weight:600; border-bottom:0; }
+  tfoot tr:first-child td { border-top:2px solid var(--cab2); }
+  .rec { display:inline-block; min-width:74px; text-align:center; border-radius:6px; padding:1px 6px; font-weight:700; font-size:12px; border:1px solid currentColor; }
+  td.det { text-align:left; white-space:normal; padding:0; }
+  .detalhe { position:sticky; left:0; width:min(820px, calc(100vw - 60px)); padding:12px 16px; }
+  .grelha { display:flex; gap:6px; flex-wrap:wrap; }
+  .et { font-size:12px; padding:2px 10px; border-radius:99px; border:1px solid var(--line); }
+  .et.atencao { background:var(--aviso); border-color:transparent; }
+  .explica { background:var(--surface); border-radius:12px; padding:12px 14px; margin-top:16px; }
+  .explica summary { cursor:pointer; font-weight:600; }
+  svg { display:block; width:100%; height:auto; }
+  body.simples .tec { display:none; }
+  td.texto { text-align:left; }
+  body.simples thead tr.grupos, body.simples tfoot { display:none; }
+  .cartoes { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin:14px 0; }
+  .cartao { text-align:left; padding:12px 16px; border-radius:12px; min-width:0; }
+  .cartao small { display:block; color:var(--muted); }
+  .cartao b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cartao span { font-size:20px; font-weight:700; }
+  .valores { display:flex; gap:28px; flex-wrap:wrap; margin:10px 0; }
+  .valores small { display:block; color:var(--muted); } .valores b { font-size:18px; }
+  .grafico-det { touch-action:none; cursor:crosshair; }
+  svg.mini { width:90px; height:26px; margin:auto; }
+  .nome.longo { white-space:normal; vertical-align:top; }
+  #comparar h2 { font-size:18px; margin:24px 0 0; }
+  #graficos { display:block; width:100%; height:2400px; border:0; }
+  @media (max-width:700px) {
+    main { padding:12px 10px 32px; }
+    #setores { flex-wrap:nowrap; overflow-x:auto; } #setores button { flex:none; }
+    .barra input, .barra select { flex:1 1 140px; min-width:0; }
+    .cartoes { grid-template-columns:1fr; }
+    .caixa-tabela { overflow:visible; max-height:none; background:none; border:0; }
+    table, tbody, tbody tr { display:block; }
+    thead, tfoot { display:none; }
+    tbody tr.linha { display:grid; grid-template-columns:1fr 1fr 1fr; background:var(--surface); border:1px solid var(--line); border-radius:12px; margin-bottom:10px; padding:8px; }
+    tbody tr.linha td { display:block; background:none !important; border:0; padding:4px; text-align:left; white-space:normal; }
+    body.simples tbody tr.linha td.tec { display:none; }
+    tbody tr.linha td[data-l]::before { content:attr(data-l); display:block; font-size:11px; font-weight:400; color:var(--muted); }
+    tbody tr.linha td.emp-col, tbody tr.linha td.texto { grid-column:1 / -1; position:static; max-width:none; min-width:0; }
+    .nome, .nome.longo { max-width:calc(100vw - 80px); }
+    svg.mini { margin:0; }
+    td.det { display:block; background:var(--surface); border-radius:12px; margin-bottom:10px; }
+    .detalhe { position:static; width:100%; padding:10px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Painel de mercados</h1>
+  <p class="muted" id="sub"></p>
+  <div class="barra" id="setores"></div>
+  <div class="barra">
+    <input id="procura" type="search" placeholder="Procurar empresa">
+    <select id="filtro" aria-label="Filtrar">
+      <option value="">Mostrar todas</option>
+      <option value="calmas">Só as que oscilam menos</option>
+      <option value="dividendo">Só as que pagam dividendo de 3% ou mais</option>
+      <option value="quedas">Só as que estão 20% abaixo do máximo</option>
+      <option value="alvo">Só com potencial de 20% ou mais</option>
+    </select>
+    <button id="v-colunas"></button>
+  </div>
+
+  <details class="explica" id="regras" hidden>
+    <summary>Como se escolhem estas empresas? (e os cuidados a ter)</summary>
+    <p><b>1. Caíram</b> nos últimos 3 ou 6 meses.</p>
+    <p><b>2. Sem motivo visível nas contas:</b> o lucro que os analistas preveem para o próximo ano não baixou mais de 2% em 90 dias, as vendas não estão a cair e a empresa dá lucro.</p>
+    <p><b>3. Análises recentes a dizer que vai subir:</b> nos últimos 60 dias, há mais recomendações de compra em que o analista subiu o preço-alvo, subiu a recomendação ou começou a acompanhar do que análises em que baixou o preço-alvo ou a recomendação. Podem passar menos de 10 empresas.</p>
+    <p><b>Também:</b> subida prevista de pelo menos 10%, pelo menos 5 analistas e sem conselho de venda.</p>
+    <p><b>Ordem (100 pontos):</b> subida prevista 30, tamanho da queda 25, análises recentes a melhorar face às que pioram 25, revisão do lucro previsto 10, risco 5, P/E 5.</p>
+    <p><b>Atenção:</b> o painel não lê notícias. Uma queda "sem motivo nas contas" pode ter outro motivo (tribunais, leis, concorrência, receio sobre o setor inteiro). Empresas sem análises recentes disponíveis, como muitas europeias e coreanas, ficam de fora. Não é uma recomendação de compra.</p>
+  </details>
+
+  <details class="explica" id="regras-calmas" hidden>
+    <summary>Como se escolhem estas empresas? (e os cuidados a ter)</summary>
+    <p><b>Como se escolhem:</b> oscilação abaixo de <b>25%</b> no último ano, nunca caíram mais de <b>35%</b> em 3 anos, valem pelo menos 5 mil milhões €, dão lucro, subiram em 3 anos e têm pelo menos 5 analistas. As que oscilam menos aparecem primeiro.</p>
+    <p><b>Atenção:</b> "baixo risco" é em comparação com outras ações. Uma empresa sozinha continua a ser mais arriscada do que um fundo com centenas, e o passado não garante o futuro. Não é uma recomendação de compra.</p>
+  </details>
+
+  <div class="cartoes" id="resumo"></div>
+  <div class="caixa-tabela" id="tabela"></div>
+  <div class="caixa-tabela" id="tabela-etf" style="margin-top:14px"></div>
+
+  <section id="comparar" hidden>
+    <h2>Comparar ao longo do tempo: S&amp;P 500, mundial e obrigações</h2>
+    <iframe id="graficos" title="Gráficos de comparação dos ETF"></iframe>
+  </section>
+
+  <details class="explica">
+    <summary>Ajuda: como usar e o que quer dizer cada coluna</summary>
+    <p>Carrega num separador, num título de coluna para ordenar, numa empresa para ver o gráfico e na ☆ para a guardares em "Minhas". <span class="up">Verde</span> = subiu, <span class="down">vermelho</span> = desceu.</p>
+    <p><b>Risco</b>: quanto o preço abanou no último ano. Baixo/moderado (menos de 25%), alto (25 a 45%), muito alto (mais de 45%). Uma ação sozinha é sempre mais arriscada do que um fundo com centenas de empresas.</p>
+    <p><b>Tamanho</b>: quanto vale a empresa toda em bolsa, em milhares de milhões.</p>
+    <p><b>Preço-alvo e potencial</b>: o preço que os analistas esperam, em média, e quanto isso está acima (ou abaixo) do preço de hoje. Costumam ser otimistas e falham muitas vezes.</p>
+    <p><b>P/E</b>: quantos anos de lucro atual custa a ação. Mais baixo é "mais barato", mas pode querer dizer que o mercado espera problemas. Compara só dentro do mesmo separador.</p>
+    <p><b>EV/EBITDA</b>: parecido com o P/E, mas conta com a dívida. Não se aplica a bancos.</p>
+    <p><b>Dividendo</b>: dinheiro que a empresa distribui por ano por cada ação, e que percentagem isso é do preço.</p>
+    <p><b>Analistas dizem</b>: a opinião média dos analistas (comprar, manter, vender). Não é um conselho para ti.</p>
+    <p><b>Média ajustada</b>: a média sem o valor mais alto e sem o mais baixo, como no teu Excel.</p>
+    <p><b>ETF</b>: um fundo que se compra como uma ação e tem lá dentro muitas empresas ou obrigações.</p>
+    <p><b>Custo por ano</b> (TER, segundo o justETF em dezembro de 2026): quanto o fundo cobra por ano. Já está descontado no preço.</p>
+    <p><b>Dividendos</b>: "reinveste" quer dizer que o fundo volta a aplicar o dinheiro; "paga" quer dizer que o recebes na conta.</p>
+    <p><b>Maior queda</b>: a maior descida desde um máximo nos últimos 5 anos.</p>
+  </details>
+  <p class="muted">Dados do Yahoo Finance (fonte não oficial), com possíveis atrasos ou erros. Nada aqui é uma recomendação para comprar ou vender.</p>
+</main>
+
+<script src="empresas.js"></script>
+<script src="etfs.js"></script>
+<script src="regras.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+if (!window.EMPRESAS) { $('sub').textContent = 'Sem dados. Abre pelo atalho "Painel de mercados" no ambiente de trabalho.'; throw new Error('sem dados'); }
+let E = window.EMPRESAS;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const num = (x, c = 1) => x == null ? '–' : x.toLocaleString('pt-PT', { minimumFractionDigits:c, maximumFractionDigits:c });
+const zero = x => Math.abs(x) < 0.0005;
+const pct = x => x == null ? '–' : (zero(x) ? '' : x > 0 ? '+' : '') + num((zero(x) ? 0 : x) * 100) + '%';
+const col = x => x == null || zero(x) ? pct(x) : `<span class="${x > 0 ? 'up' : 'down'}">${pct(x)}</span>`;
+const vezes = x => x == null ? '–' : num(x) + 'x';
+const moeda = e => e.moeda === 'GBp' ? 'p' : e.moeda;
+
+const PAISES = { 'United States':'EUA', 'United Kingdom':'Reino Unido', France:'França', Spain:'Espanha', Italy:'Itália', Portugal:'Portugal',
+  Switzerland:'Suíça', Netherlands:'Países Baixos', Germany:'Alemanha', Taiwan:'Taiwan', 'South Korea':'Coreia do Sul', Israel:'Israel', China:'China', Canada:'Canadá' };
+const consenso = e => e.analistas ? CONSENSO[e.consenso] : null;
+const risco = v => v == null ? '–' : v < 0.25 ? '<span class="up">● Moderado</span>' : v < 0.45 ? '<span>●● Alto</span>' : '<span class="down">●●● Muito alto</span>';
+
+// k = chave, g = grupo, v = valor para ordenar, m = o que se mostra, s = linhas de médias, tec = escondida na vista simples
+const COLUNAS = [
+  { k:'pais', g:'A empresa', t:'País', v:e => PAISES[e.pais] ?? e.pais ?? '', m:e => esc(PAISES[e.pais] ?? (e.pais || '–')), tec:1 },
+  { k:'vol', g:'A empresa', t:'Risco', d:'quanto abana', v:e => e.vol, m:e => risco(e.vol) },
+  { k:'cap', g:'A empresa', t:'Tamanho', d:'mil milhões €', v:e => e.capEur, m:e => e.capEur ? num(e.capEur / 1e9, 0) : '–', tec:1 },
+  { k:'caplc', g:'A empresa', t:'Tamanho', d:'moeda local', v:e => e.capLc, m:e => e.capLc ? `${num(e.capLc / 1e9, 0)} ${e.moeda === 'GBp' ? 'GBP' : e.moeda}` : '–', tec:1 },
+  { k:'preco', g:'Preço e opinião', t:'Preço', d:'hoje', v:e => e.preco, m:e => `${num(e.preco, 2)} ${moeda(e)}` },
+  { k:'alvo', g:'Preço e opinião', t:'Preço-alvo', d:'dos analistas', v:e => e.alvo, m:e => e.alvo ? `${num(e.alvo, 2)} ${moeda(e)}` : '–', tec:1 },
+  { k:'pot', g:'Preço e opinião', t:'Potencial', d:'até ao alvo', v:subida, m:e => col(subida(e)), s:col, c:'pot' },
+  { k:'rec', g:'Preço e opinião', t:'Analistas dizem', v:e => consenso(e)?.[2], m:e => { const c = consenso(e); return c ? `<span class="rec ${c[1]}">${c[0]}</span>` : '–'; } },
+  { k:'ev', g:'Cara ou barata?', t:'EV/EBITDA', d:'menos = barata', v:e => e.ev > 0 ? e.ev : null, m:e => vezes(e.ev > 0 ? e.ev : null), s:vezes, tec:1 },
+  { k:'pe', g:'Cara ou barata?', t:'P/E', d:'menos = barata', v:e => e.pe, m:e => e.pe ? vezes(e.pe) : e.eps < 0 ? '<span class="down">prejuízo</span>' : '–', s:vezes, tec:1 },
+  { k:'div', g:'Dividendo', t:'Por ação', d:'por ano', v:e => e.div, m:e => e.div ? `${num(e.div, 2)} ${e.moeda === 'GBp' ? 'GBP' : e.moeda}` : '–', tec:1 },
+  { k:'rend', g:'Dividendo', t:'Rendimento', d:'% do preço', v:e => e.rend, m:e => e.rend ? num(e.rend * 100) + '%' : '–', s:x => x == null ? '–' : num(x * 100) + '%', tec:1 },
+  { k:'graf', g:'Quanto subiu ou desceu', t:'Último ano', d:'gráfico', v:e => e.a1, m:e => mini(e) },
+  ...[['d1','1 dia'], ['d5','5 dias'], ['m3','3 meses'], ['m6','6 meses'], ['ytd','Este ano'], ['a1','1 ano'], ['a3','3 anos']].map(([k, t]) =>
+    ({ k, g:'Quanto subiu ou desceu', t, v:e => e[k], m:e => col(e[k]), s:col, tec:['d5', 'm3', 'm6', 'ytd', 'a3'].includes(k) })),
+];
+
+function mini(e) {
+  const d = new Date(e.data); d.setFullYear(d.getFullYear() - 1);
+  const desde = d.toISOString().slice(0, 10);
+  const v = e.hist.filter(x => x[0] >= desde).map(x => x[1]);
+  if (v.length < 2) return '–';
+  const cor = v.at(-1) >= v[0] ? 'up' : 'down';
+  return `<svg class="mini" viewBox="0 0 90 26" role="img" aria-label="Preço no último ano">${linha(v, 90, 26, `var(--${cor})`)}</svg>`;
+}
+
+// ---- Baixo risco: poucas oscilações, grandes, com lucros e a subir em 3 anos ----
+function colunasCalmas() {
+  const g = (k, grupo, tec = 0) => ({ ...COLUNAS.find(x => x.k === k), g:grupo, tec });
+  return [
+    g('vol', 'Porque está na lista'),
+    { k:'oscila', g:'Porque está na lista', t:'Oscilação', d:'num ano', tec:1, v:e => e.vol, m:e => num(e.vol * 100, 0) + '%' },
+    { k:'queda', g:'Porque está na lista', t:'Maior queda', d:'em 3 anos', v:e => e.queda, m:e => col(e.queda), s:col },
+    g('cap', 'Porque está na lista', 1), g('a3', 'Porque está na lista'), g('a1', 'Crescimento e rendimento', 1), g('graf', 'Crescimento e rendimento'),
+    g('rend', 'Crescimento e rendimento', 1), g('pe', 'Outros parâmetros', 1), g('pot', 'Outros parâmetros'), g('rec', 'Outros parâmetros'), g('preco', 'Outros parâmetros'),
+    { k:'pais', g:'Outros parâmetros', t:'País', tec:1, v:e => PAISES[e.pais] ?? e.pais, m:e => esc(PAISES[e.pais] ?? (e.pais || '–')) },
+  ];
+}
+
+// ---- Top 10:caíram em 3 ou 6 meses e os analistas preveem subida ----
+function porque(e) {
+  const [q, m] = (e.m6 ?? 0) <= (e.m3 ?? 0) ? [e.m6, 6] : [e.m3, 3];
+  return `Caiu <b class="down">${num(-q * 100, 0)}%</b> em ${m} meses, mas o lucro previsto ${e.revisao > 0.005 ? 'subiu' : 'manteve-se'}`;
+}
+
+function colunasTop() {
+  const c = k => COLUNAS.find(x => x.k === k);
+  const g = (k, grupo, tec = 0) => ({ ...c(k), g:grupo, tec });
+  return [
+    { k:'lugar', g:'Porque está na lista', t:'Lugar', v:e => e.lugar, m:e => `<b>${e.lugar}º</b>` },
+    { k:'porque', g:'Porque está na lista', t:'Razão principal', v:queda36, m:porque, c:'texto' },
+    { k:'recentes', g:'Porque está na lista', t:'Análises recentes', d:'60 dias', v:e => recentes(e).sobe - recentes(e).desce,
+      m:e => { const r = recentes(e); return `<span class="up">▲ ${r.sobe}</span> &nbsp; <span class="down">▼ ${r.desce}</span>`; } },
+    { k:'revisao', g:'Porque está na lista', t:'Lucro previsto', d:'mudança em 90 dias', tec:1, v:e => e.revisao, m:e => col(e.revisao), s:col },
+    g('m3', 'Porque está na lista', 1), g('m6', 'Porque está na lista', 1), g('pot', 'Porque está na lista'), g('graf', 'Porque está na lista'),
+    { k:'setor', g:'Outros parâmetros', t:'Separador', tec:1, v:e => setorDe(e.t), m:e => setorDe(e.t) },
+    g('vol', 'Outros parâmetros'), g('rec', 'Outros parâmetros'), g('pe', 'Outros parâmetros', 1), g('rend', 'Outros parâmetros', 1), g('preco', 'Outros parâmetros'),
+    { k:'nota', g:'Outros parâmetros', t:'Pontos', d:'de 0 a 100', tec:1, v:e => e.nota, m:e => num(e.nota, 0) },
+  ];
+}
+
+function ler(chave, def) { try { return JSON.parse(localStorage.getItem(chave)) ?? def; } catch { return def; } }
+const gravar = (chave, v) => { try { localStorage.setItem(chave, JSON.stringify(v)); } catch {} };
+let F = window.ETFS ?? { dados:[], falhas:[] };
+
+const PERIODOS = [['d1','1 dia'], ['d5','5 dias'], ['ytd','Este ano'], ['a1','1 ano'], ['a3','3 anos']];
+const COLUNAS_ETF = [
+  { k:'tipo', g:'O fundo', t:'Tipo', v:e => e.tipo, m:e => e.tipo, tec:1 },
+  { k:'em', g:'O fundo', t:'Investe em', v:e => e.em, m:e => esc(e.em), c:'texto' },
+  { k:'vol', g:'O fundo', t:'Risco', d:'quanto abana', v:e => e.vol, m:e => risco(e.vol) },
+  { k:'ter', g:'O fundo', t:'Custo por ano', d:'menos = melhor', v:e => e.ter, m:e => num(e.ter, 2) + '%', s:x => x == null ? '–' : num(x, 2) + '%' },
+  { k:'preco', g:'Preço', t:'Preço', d:'hoje', v:e => e.preco, m:e => `${num(e.preco, 2)} ${moeda(e)}` },
+  { k:'abaixoMax', g:'Preço', t:'Abaixo do máximo', d:'de 1 ano', v:e => e.abaixoMax, m:e => col(e.abaixoMax), s:col, tec:1 },
+  { k:'paga', g:'Dividendo', t:'Dividendos', v:e => e.paga ? 'Paga' : 'Reinveste', m:e => e.paga ? 'Paga' : 'Reinveste', tec:1 },
+  { k:'rend', g:'Dividendo', t:'Rendimento', d:'% do preço', v:e => e.rend, m:e => e.rend ? num(e.rend * 100) + '%' : '–', s:x => x == null ? '–' : num(x * 100) + '%', tec:1 },
+  ...[...PERIODOS, ['a5','5 anos']].map(([k, t]) =>
+    ({ k, g:'Quanto subiu ou desceu', t, v:e => e[k], m:e => col(e[k]), s:col, tec:['d1', 'd5', 'ytd', 'a5'].includes(k) })),
+  { k:'graf', g:'Quanto subiu ou desceu', t:'Último ano', d:'gráfico', v:e => e.a1, m:e => mini(e) },
+  { k:'queda', g:'Pior momento', t:'Maior queda', d:'em 5 anos', v:e => e.queda, m:e => col(e.queda), s:col },
+];
+
+const favoritas = new Set(ler('favoritas', []));
+let setor = favoritas.size ? 'Minhas' : Object.keys(E.setores)[0];
+let simples = ler('vista-simples', true);
+let ordem = { k:'cap', dir:-1 };
+const abertas = new Set();
+
+function linha(valores, w, h, cor = 'var(--accent)') {
+  const min = Math.min(...valores), max = Math.max(...valores);
+  const d = valores.map((v, i) => (i ? 'L' : 'M') + (i / (valores.length - 1) * w).toFixed(1) + ' ' + (h - 2 - (v - min) / (max - min || 1) * (h - 4)).toFixed(1)).join('');
+  return `<path d="${d}" fill="none" stroke="${cor}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+
+const dataPT = d => d.split('-').reverse().join('/');
+let meses = 12;   // período do gráfico aberto
+function periodo(e) {
+  const d = new Date(e.data); d.setMonth(d.getMonth() - meses);
+  const desde = d.toISOString().slice(0, 10);
+  return e.hist.filter(x => x[0] >= desde);
+}
+
+const ACOES = { up:'subiu a recomendação', down:'baixou a recomendação', init:'começou a acompanhar' };
+const ALVOS = { Raises:'subiu o preço-alvo', Lowers:'baixou o preço-alvo' };
+function listaAnalises(e) {
+  if (!e.analises?.length) return e.isin ? '' : '<p class="muted">Sem análises individuais dos últimos 60 dias (o Yahoo só as dá para cotações nos EUA).</p>';
+  return `<p><b>Análises recentes</b></p>` + e.analises.slice(0, 8).map(a =>
+    `<p class="muted">${dataPT(a.d)} · ${esc(a.casa)} · ${esc(a.nota)} · ${ACOES[a.acao] ?? ALVOS[a.alvoAcao] ?? 'manteve'}${a.alvo ? ` (${num(a.alvo, 0)} ${moeda(e)})` : ''}</p>`).join('');
+}
+
+function detalhe(e) {
+  const h = periodo(e), v = h.map(x => x[1]);
+  const notas = [];
+  if (e.eps < 0) notas.push(['Está a dar prejuízo', 1]);
+  if (e.abaixoMax <= -0.1) notas.push([`${num(-e.abaixoMax * 100, 0)}% abaixo do máximo do último ano`]);
+  if (e.rend >= 0.03) notas.push([`Paga dividendo de ${num(e.rend * 100)}%`]);
+  if (subida(e) < 0) notas.push(['Já está acima do preço-alvo', 1]);
+  if (e.analistas != null && e.analistas < 5) notas.push(['Poucos analistas a acompanhar', 1]);
+  const valor = (n, x) => `<div><small>${n}</small><b>${x}</b></div>`;
+  const botoes = [[3, '3 meses'], [6, '6 meses'], [12, '1 ano'], [36, '3 anos']].map(([m, n]) => `<button data-p="${m}" aria-pressed="${m === meses}">${n}</button>`).join('');
+  const grafico = v.length < 2 ? '<p class="muted">Sem histórico para o gráfico.</p>' : `<p class="leitura">No período: ${col(v.at(-1) / v[0] - 1)} <span class="muted">· passa o rato no gráfico para ver cada preço</span></p>
+    <svg class="grafico-det" data-t="${esc(e.t)}" viewBox="0 0 800 180" role="img" aria-label="Preço de ${esc(e.nome)}">${linha(v, 800, 180, `var(--${v.at(-1) >= v[0] ? 'up' : 'down'})`)}<line class="mira" y1="0" y2="180" stroke="var(--muted)" style="display:none"/></svg>
+    <p class="muted" style="display:flex; justify-content:space-between"><span>${dataPT(h[0][0])}</span><span>${dataPT(h.at(-1)[0])}</span></p>`;
+  return `<b>${esc(e.nome)}</b>
+    <div class="valores">${valor('Preço', `${num(e.preco, 2)} ${moeda(e)}`)}${valor('Hoje', col(e.d1))}${e.isin ? valor('Custo por ano', num(e.ter, 2) + '%') : valor('Até ao preço-alvo', col(subida(e)))}${valor('Risco', risco(e.vol))}</div>
+    <div class="grelha">${notas.map(([t, a]) => `<span class="et${a ? ' atencao' : ''}">${t}</span>`).join('')}</div>
+    <div class="barra">${botoes}</div>${grafico}${listaAnalises(e)}
+    <p class="muted">${e.isin ? `ISIN ${e.isin} · dados desde ${dataPT(e.desdeData)}` : `${e.analistas ?? 0} analistas acompanham esta empresa. Preço ajustado a dividendos.`}</p>`;
+}
+
+// ao passar o rato no gráfico aberto, mostra a data e o preço desse ponto
+addEventListener('pointermove', ev => {
+  const svg = ev.target.closest?.('.grafico-det');
+  if (!svg) return;
+  const e = E.dados[svg.dataset.t] ?? F.dados.find(x => x.t === svg.dataset.t);
+  const h = periodo(e), caixa = svg.getBoundingClientRect();
+  const f = Math.min(1, Math.max(0, (ev.clientX - caixa.left) / caixa.width)), i = Math.round(f * (h.length - 1));
+  const mira = svg.querySelector('.mira'), x = i / (h.length - 1) * 800;
+  mira.setAttribute('x1', x); mira.setAttribute('x2', x); mira.style.display = '';
+  svg.parentElement.querySelector('.leitura').innerHTML = `<b>${dataPT(h[i][0])}</b> · ${num(h[i][1], 2)} ${moeda(e)} · ${col(h[i][1] / h[0][1] - 1)} desde o início do período`;
+});
+
+function estatisticas(l) {
+  const media = v => v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+  return [['Média', media], ['Máximo', v => v.length ? Math.max(...v) : null], ['Mínimo', v => v.length ? Math.min(...v) : null],
+    ['Média ajustada', v => v.length > 2 ? media([...v].sort((a, b) => a - b).slice(1, -1)) : media(v)]]
+    .map(([nome, f]) => [nome, c => c.s ? c.s(f(l.map(c.v).filter(x => x != null))) : '']);
+}
+
+function filtrar(l) {
+  const q = $('procura').value.trim().toLowerCase(), f = $('filtro').value;
+  l = l.filter(e => [e.nome, e.t, e.isin, e.tipo, e.em].join(' ').toLowerCase().includes(q));
+  if (f === 'calmas') l = l.filter(e => e.vol != null && e.vol < 0.25);
+  if (f === 'dividendo') l = l.filter(e => e.rend >= 0.03);
+  if (f === 'quedas') l = l.filter(e => e.abaixoMax <= -0.2);
+  if (f === 'alvo') l = l.filter(e => subida(e) >= 0.2);
+  return l;
+}
+
+function desenhar() {
+  const empresas = setor === 'ETFs' ? [] : filtrar(setor === 'Baixo risco' ? baixoRisco() : setor === 'Top 10' ? top10() :(setor === 'Minhas' ? [...favoritas] : E.setores[setor] ?? []).map(t => E.dados[t]).filter(Boolean));
+  const etfs = setor === 'ETFs' ? filtrar(F.dados) : setor === 'Minhas' ? filtrar(F.dados.filter(e => favoritas.has(e.t))) : [];
+  const l = [...empresas, ...etfs];
+
+  document.body.classList.toggle('simples', simples);
+  $('v-colunas').textContent = simples ? 'Mostrar mais colunas' : 'Mostrar menos colunas';
+  $('setores').innerHTML = ['Minhas', 'Baixo risco', 'Top 10', 'ETFs', ...Object.keys(E.setores).filter(n => n !== OCULTA)].map(n =>
+    `<button data-s="${esc(n)}" aria-pressed="${n === setor}">${n === 'Minhas' ? '★ Minhas' : esc(n)}</button>`).join('');
+
+  const hoje = l.filter(e => e.d1 != null).sort((a, b) => b.d1 - a.d1);
+  const cartao = (titulo, e, valor) => `<button class="cartao" data-ver="${esc(e.t)}"><small>${titulo}</small><b>${esc(e.nome)}</b><span>${valor}</span></button>`;
+  const alvo = [...empresas].filter(e => subida(e) != null).sort((a, b) => subida(b) - subida(a))[0];
+  const ano = [...etfs].filter(e => e.a1 != null).sort((a, b) => b.a1 - a.a1)[0];
+  $('resumo').innerHTML = hoje.length ? cartao('Melhor de hoje', hoje[0], col(hoje[0].d1)) + cartao('Pior de hoje', hoje.at(-1), col(hoje.at(-1).d1)) +
+    (alvo ? cartao('Maior subida prevista', alvo, col(subida(alvo))) : ano ? cartao('Melhor no último ano', ano, col(ano.a1)) : '') : '';
+
+  $('regras').hidden = setor !== 'Top 10';
+  $('regras-calmas').hidden = setor !== 'Baixo risco';
+  $('comparar').hidden = setor !== 'ETFs';
+  if (setor === 'ETFs' && !$('graficos').getAttribute('src')) $('graficos').src = 'index.html';
+
+  $('tabela-etf').hidden = !etfs.length || setor === 'ETFs';
+  $('tabela').hidden = false;
+  if (!l.length) {
+    $('tabela').innerHTML = `<p style="padding:0 14px">${setor === 'Minhas' && !favoritas.size ? 'Ainda não guardaste nada. Abre um separador e carrega na estrela ☆.'
+      : setor === 'ETFs' ? 'Nenhum fundo corresponde.'
+      : E.setores[setor]?.length === 0 ? 'Lista vazia. Falta indicar as empresas deste separador.' : 'Nada corresponde.'}</p>`;
+    return;
+  }
+  if (setor === 'ETFs') return montar($('tabela'), etfs, COLUNAS_ETF, 'Fundo (ETF)');
+  if (empresas.length) montar($('tabela'), empresas, setor === 'Top 10' ? colunasTop() : setor === 'Baixo risco' ? colunasCalmas() : COLUNAS, 'Empresa'); else $('tabela').hidden = true;
+  if (etfs.length) montar($('tabela-etf'), etfs, COLUNAS_ETF, 'Fundo (ETF)');
+}
+
+function montar(el, l, colunas, titulo) {
+  const coluna = colunas.find(c => c.k === ordem.k);
+  const valor = ordem.k === 'nome' ? e => e.nome : coluna?.v;
+  if (valor) l = [...l].sort((a, b) => {
+    const x = valor(a), y = valor(b);
+    if (x == null || y == null) return (x == null) - (y == null);   // sem valor fica sempre no fim
+    return (typeof x === 'string' ? x.localeCompare(y) : x - y) * ordem.dir;
+  });
+
+  const seta = k => ordem.k === k ? (ordem.dir > 0 ? ' ▲' : ' ▼') : '';
+  const grupos = [...new Set(colunas.map(c => c.g))].map(g => {
+    const n = colunas.filter(c => c.g === g && !(simples && c.tec)).length;
+    return n ? `<th colspan="${n}">${g}</th>` : '';
+  }).join('');
+  const classe = c => [c.tec ? 'tec' : '', c.c ?? ''].join(' ');
+  const total = 1 + colunas.filter(c => !(simples && c.tec)).length;
+  const antes = { x:el.scrollLeft, y:el.scrollTop };
+
+  el.innerHTML = `<table>
+    <thead><tr class="grupos"><th class="emp-col"></th>${grupos}</tr>
+      <tr><th class="emp-col" data-k="nome">${titulo}${seta('nome')}</th>${colunas.map(c =>`<th class="${classe(c)}" data-k="${c.k}">${c.t}${seta(c.k)}${c.d ? `<small>${c.d}</small>` : ''}</th>`).join('')}</tr></thead>
+    <tbody>${l.map((e, i) => `<tr class="linha${i % 2 ? ' par' : ''}" data-t="${esc(e.t)}" tabindex="0">
+      <td class="emp-col"><button class="estrela${favoritas.has(e.t) ? ' on' : ''}" aria-label="Guardar ${esc(e.nome)}">${favoritas.has(e.t) ? '★' : '☆'}</button><span class="nome${e.isin ? ' longo' : ''}" title="${esc(e.nome)}">${esc(e.nome)}</span><span class="tic">${esc(e.t)}</span></td>
+      ${colunas.map(c => `<td class="${classe(c)}" data-l="${c.t}">${c.m(e)}</td>`).join('')}</tr>
+      ${abertas.has(e.t) ? `<tr><td class="det" colspan="${total}"><div class="detalhe">${detalhe(e)}</div></td></tr>` : ''}`).join('')}</tbody>
+    <tfoot>${estatisticas(l).map(([nome, f]) => `<tr><td class="emp-col">${nome}</td>${colunas.map(c => `<td class="${classe(c)}">${f(c)}</td>`).join('')}</tr>`).join('')}</tfoot>
+  </table>`;
+  el.scrollLeft = antes.x; el.scrollTop = antes.y;
+}
+
+$('setores').onclick = ev => { const b = ev.target.closest('button'); if (b) { setor = b.dataset.s; ordem = { k:'cap', dir:-1 }; $('tabela').scrollTop = 0; desenhar(); } };
+$('tabela').onclick = $('tabela-etf').onclick = ev => {
+  const th = ev.target.closest('th[data-k]');
+  if (th) {
+    const k = th.dataset.k;
+    ordem = { k, dir: ordem.k === k ? -ordem.dir : ['nome', 'pais', 'vol', 'oscila', 'pe', 'ev', 'tipo', 'em', 'ter', 'lugar', 'setor', 'm3', 'm6'].includes(k) ? 1 : -1 };
+    return desenhar();
+  }
+  const p = ev.target.closest('[data-p]');
+  if (p) { meses = +p.dataset.p; return desenhar(); }
+  const tr = ev.target.closest('tr.linha');
+  if (!tr) return;
+  const t = tr.dataset.t, conjunto = ev.target.closest('.estrela') ? favoritas : abertas;
+  if (conjunto.has(t)) conjunto.delete(t);
+  else { if (conjunto === abertas) abertas.clear(); conjunto.add(t); }
+  if (conjunto === favoritas) gravar('favoritas', [...favoritas]);
+  desenhar();
+};
+// os gráficos (index.html) dizem a altura que precisam, para não haver barra dentro de barra
+addEventListener('message', ev => {
+  if (ev.source === $('graficos').contentWindow && ev.data?.altura > 0) $('graficos').style.height = ev.data.altura + 'px';
+});
+$('tabela').onkeydown = $('tabela-etf').onkeydown = ev =>{ if (ev.key === 'Enter' && ev.target.matches('tr.linha')) ev.target.click(); };
+$('v-colunas').onclick = () => { simples = !simples; gravar('vista-simples', simples); desenhar(); };
+$('resumo').onclick = ev => {
+  const c = ev.target.closest('[data-ver]');
+  if (!c) return;
+  abertas.clear(); abertas.add(c.dataset.ver); desenhar();
+  document.querySelector(`tr.linha[data-t="${CSS.escape(c.dataset.ver)}"]`)?.scrollIntoView({ behavior:'smooth', block:'center' });
+};
+$('procura').oninput = $('filtro').onchange = desenhar;
+
+function cabecalho() {
+  const quando = new Date(E.atualizado);
+  const velho = Date.now() - quando > 24 * 3600 * 1000;
+  $('sub').innerHTML = `Dados atualizados em <b>${quando.toLocaleString('pt-PT', { dateStyle:'long', timeStyle:'short' })}</b>.` +
+    (velho ? ' <span class="down">Têm mais de um dia: abre pelo atalho "Painel de mercados".</span>' : '') +
+    ([...E.falhas, ...F.falhas].length ? ` Sem dados para: ${esc([...E.falhas, ...F.falhas].join(', '))}.` : '');
+}
+
+// com o painel aberto, vai ver de minuto a minuto se há dados novos no ficheiro
+function recarregar() {
+  const s = document.createElement('script');
+  s.src = 'empresas.js?' + Date.now();
+  s.onload = () => { s.remove(); if (window.EMPRESAS.atualizado !== E.atualizado) { E = window.EMPRESAS; desenhar(); } cabecalho(); };
+  s.onerror = () => s.remove();
+  document.body.appendChild(s);
+}
+function recarregarEtfs() {
+  const s = document.createElement('script');
+  s.src = 'etfs.js?' + Date.now();
+  s.onload = () => {
+    s.remove();
+    if (window.ETFS.atualizado === F.atualizado) return;
+    F = window.ETFS; desenhar(); cabecalho();
+    if ($('graficos').getAttribute('src')) $('graficos').src = 'index.html';
+  };
+  s.onerror = () => s.remove();
+  document.body.appendChild(s);
+}
+setInterval(() => { recarregar(); recarregarEtfs(); }, 60000);
+
+cabecalho(); desenhar();
+</script>
+</body>
+</html>

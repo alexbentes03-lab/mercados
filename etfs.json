@@ -1,0 +1,15 @@
+[
+  { "t":"SXR8.DE", "nome":"iShares Core S&P 500", "isin":"IE00B5BMR087", "tipo":"Ações", "em":"500 maiores empresas dos EUA", "ter":0.07, "paga":false },
+  { "t":"VUSA.DE", "nome":"Vanguard S&P 500", "isin":"IE00B3XXRP09", "tipo":"Ações", "em":"500 maiores empresas dos EUA", "ter":0.07, "paga":true },
+  { "t":"SXRV.DE", "nome":"iShares Nasdaq 100", "isin":"IE00B53SZB19", "tipo":"Ações", "em":"100 empresas, muita tecnologia", "ter":0.30, "paga":false },
+  { "t":"EUNL.DE", "nome":"iShares Core MSCI World", "isin":"IE00B4L5Y983", "tipo":"Ações", "em":"Países desenvolvidos", "ter":0.20, "paga":false },
+  { "t":"VWCE.DE", "nome":"Vanguard FTSE All-World", "isin":"IE00BK5BQT80", "tipo":"Ações", "em":"Mundo inteiro", "ter":0.14, "paga":false },
+  { "t":"VGWD.DE", "nome":"Vanguard All-World High Dividend", "isin":"IE00B8GKDB10", "tipo":"Ações", "em":"Mundo, dividendos altos", "ter":0.29, "paga":true },
+  { "t":"IUSN.DE", "nome":"iShares MSCI World Small Cap", "isin":"IE00BF4RFH31", "tipo":"Ações", "em":"Empresas pequenas", "ter":0.35, "paga":false },
+  { "t":"IS3N.DE", "nome":"iShares Core Emerging Markets", "isin":"IE00BKM4GZ66", "tipo":"Ações", "em":"Países emergentes", "ter":0.18, "paga":false },
+  { "t":"EXSA.DE", "nome":"iShares STOXX Europe 600", "isin":"DE0002635307", "tipo":"Ações", "em":"600 empresas europeias", "ter":0.20, "paga":true },
+  { "t":"SXRT.DE", "nome":"iShares Core EURO STOXX 50", "isin":"IE00B53L3W79", "tipo":"Ações", "em":"50 maiores da zona euro", "ter":0.10, "paga":false },
+  { "t":"EUNA.DE", "nome":"iShares Global Aggregate Bond (EUR)", "isin":"IE00BDBRDM35", "tipo":"Obrigações", "em":"Obrigações do mundo, sem risco cambial", "ter":0.10, "paga":false },
+  { "t":"EUNH.DE", "nome":"iShares Core Euro Government Bond", "isin":"IE00B4WXJJ64", "tipo":"Obrigações", "em":"Dívida de Estados da zona euro", "ter":0.07, "paga":true },
+  { "t":"XEON.DE", "nome":"Xtrackers EUR Overnight Rate", "isin":"LU0290358497", "tipo":"Dinheiro", "em":"Juro de curto prazo em euros", "ter":0.10, "paga":false }
+]

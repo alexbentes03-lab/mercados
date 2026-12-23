@@ -1,0 +1,7 @@
+{
+  "Bancos": ["JPM","BAC","C","WFC","GS","MS","BARC.L","HSBA.L","LLOY.L","BNP.PA","GLE.PA","ACA.PA","SAN.MC","BBVA.MC","SAB.MC","CABK.MC","BKT.MC","UNI.MC","ISP.MI","UCG.MI","BMPS.MI","BAMI.MI","BPE.MI","BCP.LS","UBSG.SW","INGA.AS","DBK.DE"],
+  "Chips": ["NVDA","AVGO","2330.TW","ASML.AS","AMD","QCOM","ARM","TXN","AMAT","000660.KS","ADI","005930.KS","MRVL","LRCX","KLAC","INTC"],
+  "Quantum": ["IONQ","RGTI","QBTS","QUBT","INFQ","ARQQ","NVTS","MCHP","ON","AMBA"],
+  "7 Magníficos": ["NVDA","AAPL","MSFT","AMZN","GOOGL","META","TSLA"],
+  "PSI": ["ALTR.LS","BCP.LS","COR.LS","CTT.LS","EDP.LS","EDPR.LS","GALP.LS","IBS.LS","JMT.LS","EGL.LS","NOS.LS","NVG.LS","RENE.LS","SEM.LS","SON.LS","TDSA.LS"],
+  "Defensivas": ["KO","PEP","PG","JNJ","MCD","WMT","COST","MRK","BRK-B","NESN.SW","NOVN.SW","ROG.SW","ULVR.L","AZN.L","SAN.PA","AI.PA","OR.PA","DTE.DE","ALV.DE","MUV2.DE","IBE.MC","ENEL.MI","NG.L","AD.AS"]}
