@@ -132,6 +132,27 @@ tbody tr.linha:hover td { background:#141416; filter:none; }
   h1 { font-size:22px; } .topo svg { width:40px; height:40px; }
   tbody tr.linha { border-radius:18px; padding:12px; }
 }
+/* leitura fácil: linhas pretas, as melhores a cinzento */
+.legenda { margin:16px 0 12px; font-size:15px; line-height:1.6; }
+.legenda i { display:inline-block; width:14px; height:14px; border-radius:4px; background:#26262b; border:1px solid #55555c; vertical-align:-2px; margin-right:4px; }
+.explica { padding:14px 18px; margin-top:16px; }
+table { font-size:15px; }
+thead th { font-size:13px; }
+thead tr.grupos { display:none; }
+th, td { padding:15px 12px; }
+.nome { font-size:16px; max-width:240px; }
+.emp-col { max-width:280px; }
+.tic { padding-left:0; font-size:12px; }
+tbody tr td, tbody tr td.pot, tbody tr.par td, tbody tr.par td.pot { background:#000; }
+tbody tr.dest td, tbody tr.dest td.pot { background:#1d1d21; }
+tbody tr.linha:hover td, tbody tr.linha:hover td.pot { background:#2a2a2f; }
+td.pot { font-size:18px; font-weight:700; }
+svg.mini { width:110px; height:32px; }
+@media (max-width:700px) {
+  tbody tr.linha { background:#000; }
+  tbody tr.linha.dest { background:#1d1d21; border-color:#45454c; }
+  tbody tr.linha:hover td, tbody tr.linha td { background:none !important; }
+}
 @media (prefers-reduced-motion:reduce) { button { transition:none; } }
 </style>
 </head>
@@ -158,25 +179,19 @@ tbody tr.linha:hover td { background:#141416; filter:none; }
     <button id="v-colunas"></button>
   </div>
 
-  <details class="explica" id="regras" hidden>
-    <summary>Como se escolhem estas empresas? (e os cuidados a ter)</summary>
-    <p><b>1. Caíram</b> nos últimos 3 ou 6 meses.</p>
-    <p><b>2. Sem motivo visível nas contas:</b> o lucro que os analistas preveem para o próximo ano não baixou mais de 2% em 90 dias, as vendas não estão a cair e a empresa dá lucro.</p>
-    <p><b>3. Análises recentes a dizer que vai subir:</b> nos últimos 60 dias, há mais recomendações de compra em que o analista subiu o preço-alvo, subiu a recomendação ou começou a acompanhar do que análises em que baixou o preço-alvo ou a recomendação. Podem passar menos de 10 empresas.</p>
-    <p><b>Também:</b> subida prevista de pelo menos 10%, pelo menos 5 analistas e sem conselho de venda.</p>
-    <p><b>Ordem (100 pontos):</b> subida prevista 30, tamanho da queda 25, análises recentes a melhorar face às que pioram 25, revisão do lucro previsto 10, risco 5, P/E 5.</p>
-    <p><b>Atenção:</b> o painel não lê notícias. Uma queda "sem motivo nas contas" pode ter outro motivo (tribunais, leis, concorrência, receio sobre o setor inteiro). Empresas sem análises recentes disponíveis, como muitas europeias e coreanas, ficam de fora. Não é uma recomendação de compra.</p>
-  </details>
+  <div class="explica" id="regras" hidden>
+    <b>Top 10:</b> caíram há pouco, mas dão lucro e os analistas acham que vão subir.
+    <span class="muted">A queda pode ter razões que o painel não vê (notícias).</span>
+  </div>
 
-  <details class="explica" id="regras-calmas" hidden>
-    <summary>Como se escolhem estas empresas? (e os cuidados a ter)</summary>
-    <p><b>Como se escolhem:</b> oscilação abaixo de <b>25%</b> no último ano, nunca caíram mais de <b>35%</b> em 3 anos, valem pelo menos 5 mil milhões €, dão lucro, subiram em 3 anos e têm pelo menos 5 analistas. As que oscilam menos aparecem primeiro.</p>
-    <p><b>Atenção:</b> "baixo risco" é em comparação com outras ações. Uma empresa sozinha continua a ser mais arriscada do que um fundo com centenas, e o passado não garante o futuro. Não é uma recomendação de compra.</p>
-  </details>
+  <div class="explica" id="regras-calmas" hidden>
+    <b>Baixo risco:</b> empresas grandes, com lucro, que subiram em 3 anos e cujo preço abana pouco.
+    <span class="muted">Mesmo assim, um fundo (ETF) é mais seguro do que uma só empresa.</span>
+  </div>
 
-  <div class="cartoes" id="resumo"></div>
+  <p class="legenda" id="legenda"></p>
   <div class="caixa-tabela" id="tabela"></div>
-  <div class="caixa-tabela" id="tabela-etf" style="margin-top:14px"></div>
+  
 
   <section id="comparar" hidden>
     <h2>Comparar ao longo do tempo: S&amp;P 500, mundial e obrigações</h2>
@@ -184,20 +199,15 @@ tbody tr.linha:hover td { background:#141416; filter:none; }
   </section>
 
   <details class="explica">
-    <summary>Ajuda: como usar e o que quer dizer cada coluna</summary>
-    <p>Carrega num separador, num título de coluna para ordenar, numa empresa para ver o gráfico e na ☆ para a guardares em "Minhas". <span class="up">Verde</span> = subiu, <span class="down">vermelho</span> = desceu.</p>
-    <p><b>Risco</b>: quanto o preço abanou no último ano. Baixo/moderado (menos de 25%), alto (25 a 45%), muito alto (mais de 45%). Uma ação sozinha é sempre mais arriscada do que um fundo com centenas de empresas.</p>
-    <p><b>Tamanho</b>: quanto vale a empresa toda em bolsa, em milhares de milhões.</p>
-    <p><b>Preço-alvo e potencial</b>: o preço que os analistas esperam, em média, e quanto isso está acima (ou abaixo) do preço de hoje. Costumam ser otimistas e falham muitas vezes.</p>
-    <p><b>P/E</b>: quantos anos de lucro atual custa a ação. Mais baixo é "mais barato", mas pode querer dizer que o mercado espera problemas. Compara só dentro do mesmo separador.</p>
-    <p><b>EV/EBITDA</b>: parecido com o P/E, mas conta com a dívida. Não se aplica a bancos.</p>
-    <p><b>Dividendo</b>: dinheiro que a empresa distribui por ano por cada ação, e que percentagem isso é do preço.</p>
-    <p><b>Analistas dizem</b>: a opinião média dos analistas (comprar, manter, vender). Não é um conselho para ti.</p>
-    <p><b>Média ajustada</b>: a média sem o valor mais alto e sem o mais baixo, como no teu Excel.</p>
-    <p><b>ETF</b>: um fundo que se compra como uma ação e tem lá dentro muitas empresas ou obrigações.</p>
-    <p><b>Custo por ano</b> (TER, segundo o justETF em dezembro de 2026): quanto o fundo cobra por ano. Já está descontado no preço.</p>
-    <p><b>Dividendos</b>: "reinveste" quer dizer que o fundo volta a aplicar o dinheiro; "paga" quer dizer que o recebes na conta.</p>
-    <p><b>Maior queda</b>: a maior descida desde um máximo nos últimos 5 anos.</p>
+    <summary>Ajuda: o que quer dizer cada coisa</summary>
+    <p><b>Fundo cinzento</b>: das que passam nos 4 sinais, as 5 com mais subida prevista para o risco que têm.</p>
+    <p><b>Pode subir</b>: quanto falta até ao preço que os analistas esperam. Falham muitas vezes.</p>
+    <p><b>Risco</b>: quanto o preço abanou no último ano.</p>
+    <p><b>Analistas dizem</b>: a opinião média (comprar, manter, vender).</p>
+    <p><b>P/E</b>: quantos anos de lucro custa a ação. Menos é mais barato.</p>
+    <p><b>Dividendo</b>: dinheiro que a empresa paga por ano a quem tem a ação.</p>
+    <p><b>ETF</b>: um fundo com muitas empresas lá dentro. <b>Custo por ano</b>: o que o fundo cobra.</p>
+    <p>Carrega numa empresa para ver o gráfico, ou num título de coluna para ordenar.</p>
   </details>
   <p class="muted">Dados do Yahoo Finance (fonte não oficial), com possíveis atrasos ou erros. Nada aqui é uma recomendação para comprar ou vender.</p>
 </main>
@@ -222,6 +232,12 @@ const PAISES = { 'United States':'EUA', 'United Kingdom':'Reino Unido', France:'
 const consenso = e => e.analistas ? CONSENSO[e.consenso] : null;
 const risco = v => v == null ? '–' : v < 0.25 ? '<span class="up">● Moderado</span>' : v < 0.45 ? '<span>●● Alto</span>' : '<span class="down">●●● Muito alto</span>';
 
+// fundo cinzento: das que passam nos 4 sinais, as 5 com mais subida prevista para o risco que têm
+const passa = e => !e.isin && (consenso(e)?.[0] ?? '').startsWith('COMPRAR') && subida(e) >= 0.15 && e.eps > 0 && e.vol < 0.45;
+let escolhidas = new Set();
+const escolher = l => new Set(l.filter(passa).sort((a, b) => subida(b) / b.vol - subida(a) / a.vol).slice(0, 5).map(e => e.t));
+const destaque = e => escolhidas.has(e.t);
+
 // k = chave, g = grupo, v = valor para ordenar, m = o que se mostra, s = linhas de médias, tec = escondida na vista simples
 const COLUNAS = [
   { k:'pais', g:'A empresa', t:'País', v:e => PAISES[e.pais] ?? e.pais ?? '', m:e => esc(PAISES[e.pais] ?? (e.pais || '–')), tec:1 },
@@ -230,7 +246,7 @@ const COLUNAS = [
   { k:'caplc', g:'A empresa', t:'Tamanho', d:'moeda local', v:e => e.capLc, m:e => e.capLc ? `${num(e.capLc / 1e9, 0)} ${e.moeda === 'GBp' ? 'GBP' : e.moeda}` : '–', tec:1 },
   { k:'preco', g:'Preço e opinião', t:'Preço', d:'hoje', v:e => e.preco, m:e => `${num(e.preco, 2)} ${moeda(e)}` },
   { k:'alvo', g:'Preço e opinião', t:'Preço-alvo', d:'dos analistas', v:e => e.alvo, m:e => e.alvo ? `${num(e.alvo, 2)} ${moeda(e)}` : '–', tec:1 },
-  { k:'pot', g:'Preço e opinião', t:'Potencial', d:'até ao alvo', v:subida, m:e => col(subida(e)), s:col, c:'pot' },
+  { k:'pot', g:'Preço e opinião', t:'Pode subir', d:'segundo analistas', v:subida, m:e => col(subida(e)), s:col, c:'pot' },
   { k:'rec', g:'Preço e opinião', t:'Analistas dizem', v:e => consenso(e)?.[2], m:e => { const c = consenso(e); return c ? `<span class="rec ${c[1]}">${c[0]}</span>` : '–'; } },
   { k:'ev', g:'Cara ou barata?', t:'EV/EBITDA', d:'menos = barata', v:e => e.ev > 0 ? e.ev : null, m:e => vezes(e.ev > 0 ? e.ev : null), s:vezes, tec:1 },
   { k:'pe', g:'Cara ou barata?', t:'P/E', d:'menos = barata', v:e => e.pe, m:e => e.pe ? vezes(e.pe) : e.eps < 0 ? '<span class="down">prejuízo</span>' : '–', s:vezes, tec:1 },
@@ -238,7 +254,7 @@ const COLUNAS = [
   { k:'rend', g:'Dividendo', t:'Rendimento', d:'% do preço', v:e => e.rend, m:e => e.rend ? num(e.rend * 100) + '%' : '–', s:x => x == null ? '–' : num(x * 100) + '%', tec:1 },
   { k:'graf', g:'Quanto subiu ou desceu', t:'Último ano', d:'gráfico', v:e => e.a1, m:e => mini(e) },
   ...[['d1','1 dia'], ['d5','5 dias'], ['m3','3 meses'], ['m6','6 meses'], ['ytd','Este ano'], ['a1','1 ano'], ['a3','3 anos']].map(([k, t]) =>
-    ({ k, g:'Quanto subiu ou desceu', t, v:e => e[k], m:e => col(e[k]), s:col, tec:['d5', 'm3', 'm6', 'ytd', 'a3'].includes(k) })),
+    ({ k, g:'Quanto subiu ou desceu', t, v:e => e[k], m:e => col(e[k]), s:col, tec:['d1', 'd5', 'm3', 'm6', 'ytd', 'a3'].includes(k) })),
 ];
 
 function mini(e) {
@@ -254,7 +270,7 @@ function mini(e) {
 function colunasCalmas() {
   const g = (k, grupo, tec = 0) => ({ ...COLUNAS.find(x => x.k === k), g:grupo, tec });
   return [
-    g('vol', 'Porque está na lista'),
+    g('vol', 'Porque está na lista', 1),
     { k:'oscila', g:'Porque está na lista', t:'Oscilação', d:'num ano', tec:1, v:e => e.vol, m:e => num(e.vol * 100, 0) + '%' },
     { k:'queda', g:'Porque está na lista', t:'Maior queda', d:'em 3 anos', v:e => e.queda, m:e => col(e.queda), s:col },
     g('cap', 'Porque está na lista', 1), g('a3', 'Porque está na lista'), g('a1', 'Crescimento e rendimento', 1), g('graf', 'Crescimento e rendimento'),
@@ -266,7 +282,7 @@ function colunasCalmas() {
 // ---- Top 10:caíram em 3 ou 6 meses e os analistas preveem subida ----
 function porque(e) {
   const [q, m] = (e.m6 ?? 0) <= (e.m3 ?? 0) ? [e.m6, 6] : [e.m3, 3];
-  return `Caiu <b class="down">${num(-q * 100, 0)}%</b> em ${m} meses, mas o lucro previsto ${e.revisao > 0.005 ? 'subiu' : 'manteve-se'}`;
+  return `<b class="down">${num(-q * 100, 0)}%</b> em ${m} meses`;
 }
 
 function colunasTop() {
@@ -274,13 +290,13 @@ function colunasTop() {
   const g = (k, grupo, tec = 0) => ({ ...c(k), g:grupo, tec });
   return [
     { k:'lugar', g:'Porque está na lista', t:'Lugar', v:e => e.lugar, m:e => `<b>${e.lugar}º</b>` },
-    { k:'porque', g:'Porque está na lista', t:'Razão principal', v:queda36, m:porque, c:'texto' },
-    { k:'recentes', g:'Porque está na lista', t:'Análises recentes', d:'60 dias', v:e => recentes(e).sobe - recentes(e).desce,
+    { k:'porque', g:'Porque está na lista', t:'Caiu', v:queda36, m:porque, c:'texto' },
+    { k:'recentes', g:'Porque está na lista', t:'Análises recentes', d:'60 dias', tec:1, v:e => recentes(e).sobe - recentes(e).desce,
       m:e => { const r = recentes(e); return `<span class="up">▲ ${r.sobe}</span> &nbsp; <span class="down">▼ ${r.desce}</span>`; } },
     { k:'revisao', g:'Porque está na lista', t:'Lucro previsto', d:'mudança em 90 dias', tec:1, v:e => e.revisao, m:e => col(e.revisao), s:col },
     g('m3', 'Porque está na lista', 1), g('m6', 'Porque está na lista', 1), g('pot', 'Porque está na lista'), g('graf', 'Porque está na lista'),
     { k:'setor', g:'Outros parâmetros', t:'Separador', tec:1, v:e => setorDe(e.t), m:e => setorDe(e.t) },
-    g('vol', 'Outros parâmetros'), g('rec', 'Outros parâmetros'), g('pe', 'Outros parâmetros', 1), g('rend', 'Outros parâmetros', 1), g('preco', 'Outros parâmetros'),
+    g('vol', 'Outros parâmetros'), g('rec', 'Outros parâmetros', 1), g('pe', 'Outros parâmetros', 1), g('rend', 'Outros parâmetros', 1), g('preco', 'Outros parâmetros'),
     { k:'nota', g:'Outros parâmetros', t:'Pontos', d:'de 0 a 100', tec:1, v:e => e.nota, m:e => num(e.nota, 0) },
   ];
 }
@@ -305,10 +321,9 @@ const COLUNAS_ETF = [
   { k:'queda', g:'Pior momento', t:'Maior queda', d:'em 5 anos', v:e => e.queda, m:e => col(e.queda), s:col },
 ];
 
-const favoritas = new Set(ler('favoritas', []));
-let setor = favoritas.size ? 'Minhas' : Object.keys(E.setores)[0];
+let setor = 'Top 10';
 let simples = ler('vista-simples', true);
-let ordem = { k:'cap', dir:-1 };
+let ordem = { k:'', dir:-1 };   // '' = ordem normal: as cinzentas primeiro
 const abertas = new Set();
 
 function linha(valores, w, h, cor = 'var(--accent)') {
@@ -383,38 +398,34 @@ function filtrar(l) {
 }
 
 function desenhar() {
-  const empresas = setor === 'ETFs' ? [] : filtrar(setor === 'Baixo risco' ? baixoRisco() : setor === 'Top 10' ? top10() :(setor === 'Minhas' ? [...favoritas] : E.setores[setor] ?? []).map(t => E.dados[t]).filter(Boolean));
-  const etfs = setor === 'ETFs' ? filtrar(F.dados) : setor === 'Minhas' ? filtrar(F.dados.filter(e => favoritas.has(e.t))) : [];
+  const todas = setor === 'ETFs' ? [] : setor === 'Baixo risco' ? baixoRisco() : setor === 'Top 10' ? top10() : (E.setores[setor] ?? []).map(t => E.dados[t]).filter(Boolean);
+  escolhidas = escolher(todas);   // escolhidas entre todas do separador, mesmo com a procura ou o filtro ligados
+  let empresas = filtrar(todas);
+  if (setor !== 'Top 10' && setor !== 'Baixo risco') empresas = [...empresas].sort((a, b) => destaque(b) - destaque(a) || (subida(b) ?? -9) - (subida(a) ?? -9));
+  const etfs = setor === 'ETFs' ? filtrar(F.dados) : [];
   const l = [...empresas, ...etfs];
 
   document.body.classList.toggle('simples', simples);
   $('v-colunas').textContent = simples ? 'Mostrar mais colunas' : 'Mostrar menos colunas';
-  $('setores').innerHTML = ['Minhas', 'Baixo risco', 'Top 10', 'ETFs', ...Object.keys(E.setores).filter(n => n !== OCULTA)].map(n =>
-    `<button data-s="${esc(n)}" aria-pressed="${n === setor}">${n === 'Minhas' ? '★ Minhas' : esc(n)}</button>`).join('');
+  $('setores').innerHTML = ['Top 10', 'Baixo risco', 'ETFs', ...Object.keys(E.setores).filter(n => n !== OCULTA)].map(n =>
+    `<button data-s="${esc(n)}" aria-pressed="${n === setor}">${esc(n)}</button>`).join('');
 
-  const hoje = l.filter(e => e.d1 != null).sort((a, b) => b.d1 - a.d1);
-  const cartao = (titulo, e, valor) => `<button class="cartao" data-ver="${esc(e.t)}"><small>${titulo}</small><b>${esc(e.nome)}</b><span>${valor}</span></button>`;
-  const alvo = [...empresas].filter(e => subida(e) != null).sort((a, b) => subida(b) - subida(a))[0];
-  const ano = [...etfs].filter(e => e.a1 != null).sort((a, b) => b.a1 - a.a1)[0];
-  $('resumo').innerHTML = hoje.length ? cartao('Melhor de hoje', hoje[0], col(hoje[0].d1)) + cartao('Pior de hoje', hoje.at(-1), col(hoje.at(-1).d1)) +
-    (alvo ? cartao('Maior subida prevista', alvo, col(subida(alvo))) : ano ? cartao('Melhor no último ano', ano, col(ano.a1)) : '') : '';
+  $('legenda').hidden = !empresas.length;
+  $('legenda').innerHTML = `<i></i> <b>Cinzento = as que têm mais sinais para comprar</b> (até 5 por separador). <span class="muted">Analistas dizem comprar, podem subir 15% ou mais, dão lucro e o risco não é muito alto. É um filtro automático, não um conselho.</span>`;
 
   $('regras').hidden = setor !== 'Top 10';
   $('regras-calmas').hidden = setor !== 'Baixo risco';
   $('comparar').hidden = setor !== 'ETFs';
   if (setor === 'ETFs' && !$('graficos').getAttribute('src')) $('graficos').src = 'index.html';
 
-  $('tabela-etf').hidden = !etfs.length || setor === 'ETFs';
   $('tabela').hidden = false;
   if (!l.length) {
-    $('tabela').innerHTML = `<p style="padding:0 14px">${setor === 'Minhas' && !favoritas.size ? 'Ainda não guardaste nada. Abre um separador e carrega na estrela ☆.'
-      : setor === 'ETFs' ? 'Nenhum fundo corresponde.'
+    $('tabela').innerHTML = `<p style="padding:0 14px">${setor === 'ETFs' ? 'Nenhum fundo corresponde.'
       : E.setores[setor]?.length === 0 ? 'Lista vazia. Falta indicar as empresas deste separador.' : 'Nada corresponde.'}</p>`;
     return;
   }
   if (setor === 'ETFs') return montar($('tabela'), etfs, COLUNAS_ETF, 'Fundo (ETF)');
-  if (empresas.length) montar($('tabela'), empresas, setor === 'Top 10' ? colunasTop() : setor === 'Baixo risco' ? colunasCalmas() : COLUNAS, 'Empresa'); else $('tabela').hidden = true;
-  if (etfs.length) montar($('tabela-etf'), etfs, COLUNAS_ETF, 'Fundo (ETF)');
+  montar($('tabela'), empresas, setor === 'Top 10' ? colunasTop().filter(c => c.k !== 'lugar') : setor === 'Baixo risco' ? colunasCalmas() : COLUNAS, 'Empresa');
 }
 
 function montar(el, l, colunas, titulo) {
@@ -438,17 +449,16 @@ function montar(el, l, colunas, titulo) {
   el.innerHTML = `<table>
     <thead><tr class="grupos"><th class="emp-col"></th>${grupos}</tr>
       <tr><th class="emp-col" data-k="nome">${titulo}${seta('nome')}</th>${colunas.map(c =>`<th class="${classe(c)}" data-k="${c.k}">${c.t}${seta(c.k)}${c.d ? `<small>${c.d}</small>` : ''}</th>`).join('')}</tr></thead>
-    <tbody>${l.map((e, i) => `<tr class="linha${i % 2 ? ' par' : ''}" data-t="${esc(e.t)}" tabindex="0">
-      <td class="emp-col"><button class="estrela${favoritas.has(e.t) ? ' on' : ''}" aria-label="Guardar ${esc(e.nome)}">${favoritas.has(e.t) ? '★' : '☆'}</button><span class="nome${e.isin ? ' longo' : ''}" title="${esc(e.nome)}">${esc(e.nome)}</span><span class="tic">${esc(e.t)}</span></td>
+    <tbody>${l.map(e => `<tr class="linha${destaque(e) ? ' dest' : ''}" data-t="${esc(e.t)}" tabindex="0">
+      <td class="emp-col"><span class="nome${e.isin ? ' longo' : ''}" title="${esc(e.nome)}">${esc(e.nome)}</span><span class="tic">${esc(e.t)}</span></td>
       ${colunas.map(c => `<td class="${classe(c)}" data-l="${c.t}">${c.m(e)}</td>`).join('')}</tr>
       ${abertas.has(e.t) ? `<tr><td class="det" colspan="${total}"><div class="detalhe">${detalhe(e)}</div></td></tr>` : ''}`).join('')}</tbody>
-    <tfoot>${estatisticas(l).map(([nome, f]) => `<tr><td class="emp-col">${nome}</td>${colunas.map(c => `<td class="${classe(c)}">${f(c)}</td>`).join('')}</tr>`).join('')}</tfoot>
   </table>`;
   el.scrollLeft = antes.x; el.scrollTop = antes.y;
 }
 
-$('setores').onclick = ev => { const b = ev.target.closest('button'); if (b) { setor = b.dataset.s; ordem = { k:'cap', dir:-1 }; $('tabela').scrollTop = 0; desenhar(); } };
-$('tabela').onclick = $('tabela-etf').onclick = ev => {
+$('setores').onclick = ev => { const b = ev.target.closest('button'); if (b) { setor = b.dataset.s; ordem = { k:'', dir:-1 }; $('tabela').scrollTop = 0; desenhar(); } };
+$('tabela').onclick = ev => {
   const th = ev.target.closest('th[data-k]');
   if (th) {
     const k = th.dataset.k;
@@ -459,24 +469,16 @@ $('tabela').onclick = $('tabela-etf').onclick = ev => {
   if (p) { meses = +p.dataset.p; return desenhar(); }
   const tr = ev.target.closest('tr.linha');
   if (!tr) return;
-  const t = tr.dataset.t, conjunto = ev.target.closest('.estrela') ? favoritas : abertas;
-  if (conjunto.has(t)) conjunto.delete(t);
-  else { if (conjunto === abertas) abertas.clear(); conjunto.add(t); }
-  if (conjunto === favoritas) gravar('favoritas', [...favoritas]);
+  const t = tr.dataset.t;
+  if (!abertas.delete(t)) { abertas.clear(); abertas.add(t); }
   desenhar();
 };
 // os gráficos (index.html) dizem a altura que precisam, para não haver barra dentro de barra
 addEventListener('message', ev => {
   if (ev.source === $('graficos').contentWindow && ev.data?.altura > 0) $('graficos').style.height = ev.data.altura + 'px';
 });
-$('tabela').onkeydown = $('tabela-etf').onkeydown = ev =>{ if (ev.key === 'Enter' && ev.target.matches('tr.linha')) ev.target.click(); };
+$('tabela').onkeydown = ev =>{ if (ev.key === 'Enter' && ev.target.matches('tr.linha')) ev.target.click(); };
 $('v-colunas').onclick = () => { simples = !simples; gravar('vista-simples', simples); desenhar(); };
-$('resumo').onclick = ev => {
-  const c = ev.target.closest('[data-ver]');
-  if (!c) return;
-  abertas.clear(); abertas.add(c.dataset.ver); desenhar();
-  document.querySelector(`tr.linha[data-t="${CSS.escape(c.dataset.ver)}"]`)?.scrollIntoView({ behavior:'smooth', block:'center' });
-};
 $('procura').oninput = $('filtro').onchange = desenhar;
 
 function cabecalho() {
