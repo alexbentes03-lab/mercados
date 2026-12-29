@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel de mercados</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icone-180.png">
-<link rel="icon" href="icone-192.png">
-<meta name="theme-color" content="#05070f">
+<link rel="apple-touch-icon" href="icone-180.png?v=3">
+<link rel="icon" href="icone-192.png?v=3">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mercados">
 <style>
@@ -92,54 +92,45 @@
   }
 </style>
 <style>
-/* ---- visual futurista ---- */
-:root { --bg:#05070f; --surface:#0b1020; --zebra:#0d1326; --text:#e8f0ff; --muted:#8a9bc0; --line:#1c2747;
-  --up:#2ee6a0; --down:#ff6b8a; --accent:#35d6ff; --violeta:#8b7bff; --cab:#111a35; --cab2:#0e152b; --destaque:#163a63; --destaque-fundo:#0d2038;
-  --brilho:linear-gradient(120deg,#35d6ff,#8b7bff); --mono:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace; }
-body { font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; background:var(--bg); min-height:100vh; }
-body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
-  background:
-    radial-gradient(900px 500px at 8% -5%, rgba(53,214,255,.17), transparent 60%),
-    radial-gradient(800px 500px at 100% 0%, rgba(139,123,255,.18), transparent 60%),
-    linear-gradient(rgba(122,160,255,.055) 1px, transparent 1px) 0 0 / 44px 44px,
-    linear-gradient(90deg, rgba(122,160,255,.055) 1px, transparent 1px) 0 0 / 44px 44px; }
+/* ---- visual preto ---- */
+:root { --bg:#000; --surface:#0a0a0a; --zebra:#0a0a0a; --text:#f5f5f7; --muted:#86868b; --line:#1f1f22;
+  --up:#32d74b; --down:#ff453a; --accent:#f5f5f7; --cab:#0a0a0a; --cab2:#0a0a0a; --destaque:#141416; --destaque-fundo:#121214; --aviso:#2b2208; }
+body { font-family:-apple-system,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; background:#000; -webkit-font-smoothing:antialiased; }
+main { padding-top:28px; }
 .topo { display:flex; align-items:center; gap:14px; }
-.topo svg { width:54px; height:54px; flex:none; filter:drop-shadow(0 0 10px rgba(53,214,255,.55)); }
-h1 { font-size:26px; letter-spacing:.14em; text-transform:uppercase; font-weight:700;
-  background:var(--brilho); -webkit-background-clip:text; background-clip:text; color:transparent; }
-.topo p { margin:2px 0 0; }
-button, select, input { background:rgba(17,26,53,.7); border-color:var(--line); transition:border-color .15s, box-shadow .15s, transform .15s; }
-button:hover, select:hover, input:hover, input:focus { border-color:var(--accent); box-shadow:0 0 14px rgba(53,214,255,.28); }
-button[aria-pressed="true"] { background:var(--brilho); border-color:transparent; color:#040814; box-shadow:0 0 18px rgba(90,170,255,.45); }
-#setores { background:rgba(11,16,32,.72); border:1px solid var(--line); border-radius:16px; padding:6px; margin-top:18px; backdrop-filter:blur(10px); }
-#setores button { background:transparent; border-color:transparent; border-radius:11px; font-size:15px; }
-#setores button[aria-pressed="true"] { background:var(--brilho); }
-.cartao, .explica { background:linear-gradient(150deg, rgba(23,35,72,.85), rgba(11,16,32,.85)); border:1px solid var(--line); border-radius:16px; }
-.cartao { position:relative; overflow:hidden; padding:14px 18px; }
-.cartao::before { content:""; position:absolute; left:0; right:0; top:0; height:2px; background:var(--brilho); }
-.cartao:hover { transform:translateY(-2px); filter:none; }
-.cartao small { text-transform:uppercase; letter-spacing:.12em; font-size:11px; }
-.cartao span, .valores b { font-family:var(--mono); }
-.cartao span { font-size:24px; }
-tbody td, tfoot td { font-family:var(--mono); font-size:13px; }
-tbody td.emp-col, tfoot td.emp-col, tbody td.texto { font-family:inherit; font-size:13.5px; }
-thead th { color:var(--muted); text-transform:uppercase; letter-spacing:.07em; font-size:11px; }
-thead th small { text-transform:none; letter-spacing:0; }
-thead tr:last-child th { border-bottom:1px solid var(--accent); }
-thead th.pot { color:#fff; }
-.rec { border-radius:99px; background:rgba(255,255,255,.04); box-shadow:0 0 8px -2px currentColor; }
-.estrela.on { color:#ffc53d; text-shadow:0 0 10px rgba(255,197,61,.7); }
-.estrela:hover, .estrela:focus { box-shadow:none; }
-svg.mini path, .grafico-det path { filter:drop-shadow(0 0 3px currentColor); }
-tbody td.det { font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; font-size:14px; }
-@media (min-width:701px) {
-  .caixa-tabela { border-color:var(--line); border-radius:16px; box-shadow:0 0 0 1px rgba(53,214,255,.07), 0 18px 50px -20px rgba(53,120,255,.45); }
-  tbody tr.linha:hover td.emp-col { box-shadow:inset 3px 0 0 var(--accent); }
-}
+.topo svg { width:48px; height:48px; flex:none; }
+h1 { font-size:28px; font-weight:700; letter-spacing:-.02em; }
+.topo p { margin:0; }
+a { color:var(--text); }
+button, select, input { background:#111113; border-color:transparent; border-radius:99px; padding:7px 16px; transition:background .15s, border-color .15s; }
+button:hover, select:hover { background:#1c1c1f; filter:none; }
+input:focus, select:focus { outline:none; border-color:#48484c; }
+button:focus-visible, tr.linha:focus-visible { outline:2px solid #f5f5f7; outline-offset:-2px; }
+button[aria-pressed="true"] { background:#f5f5f7; border-color:transparent; color:#000; font-weight:600; }
+#setores { margin-top:22px; padding-bottom:12px; border-bottom:1px solid var(--line); gap:4px; }
+#setores button { background:transparent; color:var(--muted); font-size:15px; }
+#setores button:hover { color:var(--text); background:#111113; }
+#setores button[aria-pressed="true"] { background:#f5f5f7; color:#000; }
+.cartao, .explica { background:var(--surface); border:1px solid var(--line); border-radius:18px; }
+.cartao { padding:16px 20px; }
+.cartao:hover { background:#111113; }
+.cartao span { display:block; font-size:30px; font-weight:600; letter-spacing:-.02em; margin-top:2px; }
+.cartao b { font-weight:500; }
+table { font-size:14px; }
+th, td { padding:13px 10px; }
+thead th { color:var(--muted); font-weight:500; font-size:12px; border-left:0; }
+thead tr.grupos th { border-left:0; }
+thead th.pot { color:var(--text); }
+tbody td.pot, tfoot td.pot { font-weight:600; }
+tbody tr.linha:hover td { background:#141416; filter:none; }
+.nome { font-weight:600; }
+.rec { border:0; border-radius:99px; background:#161618; padding:3px 10px; }
+.estrela, .estrela:hover { background:none; padding:0 6px 0 0; }
+.estrela.on { color:#ffd60a; }
+@media (min-width:701px) { .caixa-tabela { border-color:var(--line); border-radius:18px; } }
 @media (max-width:700px) {
-  h1 { font-size:19px; } .topo svg { width:44px; height:44px; }
-  tbody tr.linha { background:linear-gradient(150deg,#121c3a,#0a0f1f); border-radius:16px; }
-  tbody tr.linha td.emp-col, tbody tr.linha td.texto { background:none !important; }
+  h1 { font-size:22px; } .topo svg { width:40px; height:40px; }
+  tbody tr.linha { border-radius:18px; padding:12px; }
 }
 @media (prefers-reduced-motion:reduce) { button { transition:none; } }
 </style>
@@ -148,10 +139,9 @@ tbody td.det { font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-se
 <main>
   <header class="topo">
     <svg viewBox="0 0 64 64" role="img" aria-label="Logótipo">
-      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#35d6ff"/><stop offset="1" stop-color="#8b7bff"/></linearGradient></defs>
-      <path d="M32 3 57 17.5v29L32 61 7 46.500v-29Z" fill="#0b1020" stroke="url(#lg)" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M17 42 27 31l8 6 13-16" fill="none" stroke="url(#lg)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="48" cy="21" r="4.500" fill="#fff"/>
+      <rect x="1" y="1" width="62" height="62" rx="15" fill="#000" stroke="#3a3a3e" stroke-width="2"/>
+      <path d="M15 43 26 31l9 6 13-16" fill="none" stroke="#f5f5f7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="48" cy="21" r="5" fill="#f5f5f7"/>
     </svg>
     <div><h1>Painel de mercados</h1><p class="muted" id="sub"></p></div>
   </header>
@@ -324,7 +314,7 @@ const abertas = new Set();
 function linha(valores, w, h, cor = 'var(--accent)') {
   const min = Math.min(...valores), max = Math.max(...valores);
   const d = valores.map((v, i) => (i ? 'L' : 'M') + (i / (valores.length - 1) * w).toFixed(1) + ' ' + (h - 2 - (v - min) / (max - min || 1) * (h - 4)).toFixed(1)).join('');
-  return `<path d="${d}L${w} ${h}L0 ${h}Z" style="fill:${cor}; opacity:.12; filter:none"/><path d="${d}" fill="none" stroke="${cor}" style="color:${cor}" stroke-width="2" stroke-linejoin="round"/>`;
+  return `<path d="${d}L${w} ${h}L0 ${h}Z" style="fill:${cor}; opacity:.10"/><path d="${d}" fill="none" stroke="${cor}" style="color:${cor}" stroke-width="2" stroke-linejoin="round"/>`;
 }
 
 const dataPT = d => d.split('-').reverse().join('/');

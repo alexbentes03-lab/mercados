@@ -10,23 +10,16 @@ function bloco(tipo, dados) {
   return Buffer.concat([n, corpo, s]);
 }
 
-// mesmo desenho do logótipo da página (grelha de 64), com margem à volta
-const pontos = [[17, 42], [27, 31], [35, 37], [48, 21]];
-const hex = [[32, 3], [57, 17.5], [57, 46.5], [32, 61], [7, 46.5], [7, 17.5]];
-const azul = [53, 214, 255], violeta = [139, 123, 255], branco = [255, 255, 255];
-const mistura = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, t)));
+// mesmo desenho do logótipo da página (grelha de 64): linha branca em fundo preto
+const pontos = [[15, 43], [26, 31], [35, 37], [48, 21]];
+const branco = [245, 245, 247], preto = [0, 0, 0];
 function distancia(x, y, [ax, ay], [bx, by]) {
   const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)));
   return Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay));
 }
 function cor(x, y) {
-  const grad = mistura(azul, violeta, ((x - 7) + (y - 3)) / 108);
-  if (Math.hypot(x - 48, y - 21) <= 4.5) return branco;
-  if (pontos.slice(1).some((p, i) => distancia(x, y, pontos[i], p) <= 2.25)) return grad;
-  const borda = Math.min(...hex.map((p, i) => distancia(x, y, p, hex[(i + 1) % 6])));
-  if (borda <= 1.5) return grad;
-  const fundo = mistura([14, 22, 46], [4, 7, 16], (x + y) / 128);
-  return mistura(fundo, grad, 0.35 * Math.max(0, 1 - borda / 7));   // brilho à volta do contorno
+  if (Math.hypot(x - 48, y - 21) <= 5) return branco;
+  return pontos.slice(1).some((p, i) => distancia(x, y, pontos[i], p) <= 2.5) ? branco : preto;
 }
 const A = 4;   // amostras por píxel em cada direção, para os contornos ficarem suaves
 for (const n of [180, 192, 512]) {
@@ -34,7 +27,7 @@ for (const n of [180, 192, 512]) {
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     const soma = [0, 0, 0];
     for (let i = 0; i < A; i++) for (let j = 0; j < A; j++)
-      cor(-6 + 76 * (x + (i + 0.5) / A) / n, -6 + 76 * (y + (j + 0.5) / A) / n).forEach((v, k) => soma[k] += v);
+      cor(64 * (x + (i + 0.5) / A) / n, 64 * (y + (j + 0.5) / A) / n).forEach((v, k) => soma[k] += v);
     linhas.set(soma.map(v => Math.round(v / (A * A))), y * (n * 3 + 1) + 1 + x * 3);
   }
   const cab = Buffer.alloc(13);
