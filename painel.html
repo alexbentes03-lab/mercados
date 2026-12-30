@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel de mercados</title>
+<meta name="description" content="Ações e ETF explicados de forma simples, para o longo prazo.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-180.png?v=3">
 <link rel="icon" href="icone-192.png?v=3">
@@ -67,12 +68,13 @@
   .cartao span { font-size:20px; font-weight:700; }
   .valores { display:flex; gap:28px; flex-wrap:wrap; margin:10px 0; }
   .valores small { display:block; color:var(--muted); } .valores b { font-size:18px; }
-  .grafico-det { touch-action:none; cursor:crosshair; }
+  .grafico-det { touch-action:pan-y; cursor:crosshair; height:180px; }
+  .grafico-det path, .grafico-det line { vector-effect:non-scaling-stroke; }
   svg.mini { width:90px; height:26px; margin:auto; }
   .nome.longo { white-space:normal; vertical-align:top; }
   #comparar h2 { font-size:18px; margin:24px 0 0; }
   #graficos { display:block; width:100%; height:2400px; border:0; }
-  @media (max-width:700px) {
+  @media (max-width:900px) {
     main { padding:12px 10px 32px; }
     #setores { flex-wrap:nowrap; overflow-x:auto; } #setores button { flex:none; }
     .barra input, .barra select { flex:1 1 140px; min-width:0; }
@@ -127,8 +129,8 @@ tbody tr.linha:hover td { background:#141416; filter:none; }
 .rec { border:0; border-radius:99px; background:#161618; padding:3px 10px; }
 .estrela, .estrela:hover { background:none; padding:0 6px 0 0; }
 .estrela.on { color:#ffd60a; }
-@media (min-width:701px) { .caixa-tabela { border-color:var(--line); border-radius:18px; } }
-@media (max-width:700px) {
+@media (min-width:901px) { .caixa-tabela { border-color:var(--line); border-radius:18px; } }
+@media (max-width:900px) {
   h1 { font-size:22px; } .topo svg { width:40px; height:40px; }
   tbody tr.linha { border-radius:18px; padding:12px; }
 }
@@ -147,11 +149,44 @@ tbody tr td, tbody tr td.pot, tbody tr.par td, tbody tr.par td.pot { background:
 tbody tr.dest td, tbody tr.dest td.pot { background:#1d1d21; }
 tbody tr.linha:hover td, tbody tr.linha:hover td.pot { background:#2a2a2f; }
 td.pot { font-size:18px; font-weight:700; }
+.alvo-passado { display:inline-block; font-size:13px; font-weight:400; }
 svg.mini { width:110px; height:32px; }
-@media (max-width:700px) {
+@media (max-width:900px) {
   tbody tr.linha { background:#000; }
   tbody tr.linha.dest { background:#1d1d21; border-color:#45454c; }
   tbody tr.linha:hover td, tbody tr.linha td { background:none !important; }
+}
+.so-tel { display:none; }
+@media (max-width:900px) {
+  .so-tel { display:inline; }
+  input, select { font-size:16px; }              /* evita o zoom automático do iPhone */
+  button, select, input { min-height:44px; }
+  #setores { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; overflow:visible; margin-top:16px; }
+  #setores button { font-size:13px; line-height:1.2; padding:6px 4px; border-radius:12px; background:#111113; }
+  #setores button[aria-pressed="true"] { background:#f5f5f7; }
+  #v-colunas { flex:1 1 100%; }
+  .explica { font-size:14px; }
+  .legenda { font-size:14px; }
+  /* cartão simples: nome e subida em cima, o resto por baixo */
+  body.simples tbody tr.linha { grid-template-columns:minmax(0,1fr) auto; column-gap:12px; align-items:center; }
+  body.simples tbody tr.linha td.emp-col { grid-column:1; grid-row:1; }
+  body.simples .nome, body.simples .nome.longo { white-space:normal; max-width:100%; }
+  body.simples table.empresas td[data-k="pot"], body.simples table.fundos td[data-k="a1"] { grid-column:2; grid-row:1; text-align:right; font-size:22px; font-weight:700; }
+  body.simples tbody tr.linha td[data-k="preco"] { grid-column:1; grid-row:2; }
+  body.simples tbody tr.linha td[data-k="graf"] { grid-column:2; grid-row:2; justify-self:end; }
+  body.simples tbody tr.linha td[data-k="graf"]::before, body.simples tbody tr.linha td[data-k="preco"]::before { display:none; }
+  body.simples tbody tr.linha td[data-k="rec"], body.simples tbody tr.linha td[data-k="ter"], body.simples tbody tr.linha td[data-k="porque"], body.simples tbody tr.linha td[data-k="queda"] { grid-column:2; text-align:right; }
+  body.simples tbody tr.linha td[data-k="porque"] { grid-column:1; text-align:left; }
+  body.simples tbody tr.linha td[data-k="vol"] { grid-column:1; }
+  body.simples table.empresas td[data-k="porque"] ~ td[data-k="vol"] { grid-column:2; text-align:right; }
+  body.simples table.empresas td[data-k="a1"], body.simples table.empresas td[data-k="a3"] ~ td[data-k="rec"], body.simples table.fundos td[data-k="em"], body.simples table.fundos td[data-k="a3"], body.simples table.fundos td[data-k="queda"] { display:none; }
+  body.simples table.empresas td[data-k="a3"] { grid-column:1; }
+  body.simples tbody tr.linha td[data-k="rec"], body.simples tbody tr.linha td[data-k="ter"], body.simples tbody tr.linha td[data-k="porque"], body.simples tbody tr.linha td[data-k="vol"], body.simples tbody tr.linha td[data-k="queda"], body.simples tbody tr.linha td[data-k="a3"] { grid-row:3; }
+  .detalhe .barra { flex-wrap:nowrap; } .detalhe .barra button { flex:1; padding:6px 4px; font-size:14px; }
+}
+@media (min-width:600px) and (max-width:900px) {
+  tbody { display:grid !important; grid-template-columns:1fr 1fr; gap:0 10px; align-items:start; }
+  tbody tr:not(.linha) { grid-column:1 / -1; }
 }
 @media (prefers-reduced-motion:reduce) { button { transition:none; } }
 </style>
@@ -246,7 +281,7 @@ const COLUNAS = [
   { k:'caplc', g:'A empresa', t:'Tamanho', d:'moeda local', v:e => e.capLc, m:e => e.capLc ? `${num(e.capLc / 1e9, 0)} ${e.moeda === 'GBp' ? 'GBP' : e.moeda}` : '–', tec:1 },
   { k:'preco', g:'Preço e opinião', t:'Preço', d:'hoje', v:e => e.preco, m:e => `${num(e.preco, 2)} ${moeda(e)}` },
   { k:'alvo', g:'Preço e opinião', t:'Preço-alvo', d:'dos analistas', v:e => e.alvo, m:e => e.alvo ? `${num(e.alvo, 2)} ${moeda(e)}` : '–', tec:1 },
-  { k:'pot', g:'Preço e opinião', t:'Pode subir', d:'segundo analistas', v:subida, m:e => col(subida(e)), s:col, c:'pot' },
+  { k:'pot', g:'Preço e opinião', t:'Pode subir', d:'segundo analistas', v:subida, m:e => subida(e) < 0 ? '<span class="muted alvo-passado">já passou o alvo</span>' : col(subida(e)), s:col, c:'pot' },
   { k:'rec', g:'Preço e opinião', t:'Analistas dizem', v:e => consenso(e)?.[2], m:e => { const c = consenso(e); return c ? `<span class="rec ${c[1]}">${c[0]}</span>` : '–'; } },
   { k:'ev', g:'Cara ou barata?', t:'EV/EBITDA', d:'menos = barata', v:e => e.ev > 0 ? e.ev : null, m:e => vezes(e.ev > 0 ? e.ev : null), s:vezes, tec:1 },
   { k:'pe', g:'Cara ou barata?', t:'P/E', d:'menos = barata', v:e => e.pe, m:e => e.pe ? vezes(e.pe) : e.eps < 0 ? '<span class="down">prejuízo</span>' : '–', s:vezes, tec:1 },
@@ -358,8 +393,8 @@ function detalhe(e) {
   if (e.analistas != null && e.analistas < 5) notas.push(['Poucos analistas a acompanhar', 1]);
   const valor = (n, x) => `<div><small>${n}</small><b>${x}</b></div>`;
   const botoes = [[3, '3 meses'], [6, '6 meses'], [12, '1 ano'], [36, '3 anos']].map(([m, n]) => `<button data-p="${m}" aria-pressed="${m === meses}">${n}</button>`).join('');
-  const grafico = v.length < 2 ? '<p class="muted">Sem histórico para o gráfico.</p>' : `<p class="leitura">No período: ${col(v.at(-1) / v[0] - 1)} <span class="muted">· passa o rato no gráfico para ver cada preço</span></p>
-    <svg class="grafico-det" data-t="${esc(e.t)}" viewBox="0 0 800 180" role="img" aria-label="Preço de ${esc(e.nome)}">${linha(v, 800, 180, `var(--${v.at(-1) >= v[0] ? 'up' : 'down'})`)}<line class="mira" y1="0" y2="180" stroke="var(--muted)" style="display:none"/></svg>
+  const grafico = v.length < 2 ? '<p class="muted">Sem histórico para o gráfico.</p>' : `<p class="leitura">No período: ${col(v.at(-1) / v[0] - 1)} <span class="muted">· toca no gráfico para ver cada preço</span></p>
+    <svg class="grafico-det" data-t="${esc(e.t)}" viewBox="0 0 800 180" preserveAspectRatio="none" role="img" aria-label="Preço de ${esc(e.nome)}">${linha(v, 800, 180, `var(--${v.at(-1) >= v[0] ? 'up' : 'down'})`)}<line class="mira" y1="0" y2="180" stroke="var(--muted)" style="display:none"/></svg>
     <p class="muted" style="display:flex; justify-content:space-between"><span>${dataPT(h[0][0])}</span><span>${dataPT(h.at(-1)[0])}</span></p>`;
   return `<b>${esc(e.nome)}</b>
     <div class="valores">${valor('Preço', `${num(e.preco, 2)} ${moeda(e)}`)}${valor('Hoje', col(e.d1))}${e.isin ? valor('Custo por ano', num(e.ter, 2) + '%') : valor('Até ao preço-alvo', col(subida(e)))}${valor('Risco', risco(e.vol))}</div>
@@ -369,7 +404,7 @@ function detalhe(e) {
 }
 
 // ao passar o rato no gráfico aberto, mostra a data e o preço desse ponto
-addEventListener('pointermove', ev => {
+function mostrarPonto(ev) {
   const svg = ev.target.closest?.('.grafico-det');
   if (!svg) return;
   const e = E.dados[svg.dataset.t] ?? F.dados.find(x => x.t === svg.dataset.t);
@@ -378,7 +413,9 @@ addEventListener('pointermove', ev => {
   const mira = svg.querySelector('.mira'), x = i / (h.length - 1) * 800;
   mira.setAttribute('x1', x); mira.setAttribute('x2', x); mira.style.display = '';
   svg.parentElement.querySelector('.leitura').innerHTML = `<b>${dataPT(h[i][0])}</b> · ${num(h[i][1], 2)} ${moeda(e)} · ${col(h[i][1] / h[0][1] - 1)} desde o início do período`;
-});
+}
+addEventListener('pointermove', mostrarPonto);
+addEventListener('pointerdown', mostrarPonto);
 
 function estatisticas(l) {
   const media = v => v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
@@ -387,9 +424,10 @@ function estatisticas(l) {
     .map(([nome, f]) => [nome, c => c.s ? c.s(f(l.map(c.v).filter(x => x != null))) : '']);
 }
 
+const simplificar = s => String(s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 function filtrar(l) {
-  const q = $('procura').value.trim().toLowerCase(), f = $('filtro').value;
-  l = l.filter(e => [e.nome, e.t, e.isin, e.tipo, e.em].join(' ').toLowerCase().includes(q));
+  const q = simplificar($('procura').value.trim()), f = $('filtro').value;
+  l = l.filter(e => simplificar([e.nome, e.t, e.isin, e.tipo, e.em].join(' ')).includes(q));
   if (f === 'calmas') l = l.filter(e => e.vol != null && e.vol < 0.25);
   if (f === 'dividendo') l = l.filter(e => e.rend >= 0.03);
   if (f === 'quedas') l = l.filter(e => e.abaixoMax <= -0.2);
@@ -400,18 +438,23 @@ function filtrar(l) {
 function desenhar() {
   const todas = setor === 'ETFs' ? [] : setor === 'Baixo risco' ? baixoRisco() : setor === 'Top 10' ? top10() : (E.setores[setor] ?? []).map(t => E.dados[t]).filter(Boolean);
   escolhidas = escolher(todas);   // escolhidas entre todas do separador, mesmo com a procura ou o filtro ligados
-  let empresas = filtrar(todas);
-  if (setor !== 'Top 10' && setor !== 'Baixo risco') empresas = [...empresas].sort((a, b) => destaque(b) - destaque(a) || (subida(b) ?? -9) - (subida(a) ?? -9));
+  const procurar = setor !== 'ETFs' && $('procura').value.trim() !== '';
+  const universo = procurar ? [...new Set(Object.entries(E.setores).filter(([n]) => n !== OCULTA).flatMap(([, l]) => l))].map(t => E.dados[t]).filter(Boolean) : todas;
+  let empresas = filtrar(universo);
+  if (procurar || (setor !== 'Top 10' && setor !== 'Baixo risco')) empresas = [...empresas].sort((a, b) => destaque(b) - destaque(a) || (subida(b) ?? -9) - (subida(a) ?? -9));
   const etfs = setor === 'ETFs' ? filtrar(F.dados) : [];
   const l = [...empresas, ...etfs];
 
   document.body.classList.toggle('simples', simples);
   $('v-colunas').textContent = simples ? 'Mostrar mais colunas' : 'Mostrar menos colunas';
-  $('setores').innerHTML = ['Top 10', 'Baixo risco', 'ETFs', ...Object.keys(E.setores).filter(n => n !== OCULTA)].map(n =>
-    `<button data-s="${esc(n)}" aria-pressed="${n === setor}">${esc(n)}</button>`).join('');
+  const nomes = ['Top 10', 'Baixo risco', 'ETFs', ...Object.keys(E.setores).filter(n => n !== OCULTA)];
+  if ($('setores').children.length !== nomes.length) $('setores').innerHTML = nomes.map(n => `<button data-s="${esc(n)}">${esc(n)}</button>`).join('');
+  for (const b of $('setores').children) b.setAttribute('aria-pressed', b.dataset.s === setor);
 
   $('legenda').hidden = !empresas.length;
-  $('legenda').innerHTML = `<i></i> <b>Cinzento = as que têm mais sinais para comprar</b> (até 5 por separador). <span class="muted">Analistas dizem comprar, podem subir 15% ou mais, dão lucro e o risco não é muito alto. É um filtro automático, não um conselho.</span>`;
+  $('legenda').innerHTML = `<i></i> <b>Cinzento = vale a pena ver primeiro</b> <span class="muted">(até 5). Comprar segundo os analistas, subida prevista de 15% ou mais, lucro e risco não muito alto. Não é um conselho.</span>` +
+    (empresas.some(destaque) ? '' : ' <span class="muted">Aqui não há nenhuma agora.</span>') + (procurar ? ' <span class="muted">A procurar em todos os separadores.</span>' : '') +
+    ' <span class="muted so-tel">Toca numa empresa para ver o gráfico.</span>';
 
   $('regras').hidden = setor !== 'Top 10';
   $('regras-calmas').hidden = setor !== 'Baixo risco';
@@ -425,7 +468,7 @@ function desenhar() {
     return;
   }
   if (setor === 'ETFs') return montar($('tabela'), etfs, COLUNAS_ETF, 'Fundo (ETF)');
-  montar($('tabela'), empresas, setor === 'Top 10' ? colunasTop().filter(c => c.k !== 'lugar') : setor === 'Baixo risco' ? colunasCalmas() : COLUNAS, 'Empresa');
+  montar($('tabela'), empresas, procurar ? COLUNAS : setor === 'Top 10' ? colunasTop().filter(c => c.k !== 'lugar') : setor === 'Baixo risco' ? colunasCalmas() : COLUNAS, 'Empresa');
 }
 
 function montar(el, l, colunas, titulo) {
@@ -446,12 +489,12 @@ function montar(el, l, colunas, titulo) {
   const total = 1 + colunas.filter(c => !(simples && c.tec)).length;
   const antes = { x:el.scrollLeft, y:el.scrollTop };
 
-  el.innerHTML = `<table>
+  el.innerHTML = `<table class="${colunas === COLUNAS_ETF ? 'fundos' : 'empresas'}">
     <thead><tr class="grupos"><th class="emp-col"></th>${grupos}</tr>
       <tr><th class="emp-col" data-k="nome">${titulo}${seta('nome')}</th>${colunas.map(c =>`<th class="${classe(c)}" data-k="${c.k}">${c.t}${seta(c.k)}${c.d ? `<small>${c.d}</small>` : ''}</th>`).join('')}</tr></thead>
     <tbody>${l.map(e => `<tr class="linha${destaque(e) ? ' dest' : ''}" data-t="${esc(e.t)}" tabindex="0">
       <td class="emp-col"><span class="nome${e.isin ? ' longo' : ''}" title="${esc(e.nome)}">${esc(e.nome)}</span><span class="tic">${esc(e.t)}</span></td>
-      ${colunas.map(c => `<td class="${classe(c)}" data-l="${c.t}">${c.m(e)}</td>`).join('')}</tr>
+      ${colunas.map(c => `<td class="${classe(c)}" data-k="${c.k}" data-l="${c.t}">${c.m(e)}</td>`).join('')}</tr>
       ${abertas.has(e.t) ? `<tr><td class="det" colspan="${total}"><div class="detalhe">${detalhe(e)}</div></td></tr>` : ''}`).join('')}</tbody>
   </table>`;
   el.scrollLeft = antes.x; el.scrollTop = antes.y;
@@ -469,9 +512,13 @@ $('tabela').onclick = ev => {
   if (p) { meses = +p.dataset.p; return desenhar(); }
   const tr = ev.target.closest('tr.linha');
   if (!tr) return;
-  const t = tr.dataset.t;
+  const t = tr.dataset.t, antes = tr.getBoundingClientRect().top;
   if (!abertas.delete(t)) { abertas.clear(); abertas.add(t); }
   desenhar();
+  const nova = [...$('tabela').querySelectorAll('tr.linha')].find(x => x.dataset.t === t);
+  if (!nova) return;
+  scrollBy(0, nova.getBoundingClientRect().top - antes);
+  nova.focus({ preventScroll:true });
 };
 // os gráficos (index.html) dizem a altura que precisam, para não haver barra dentro de barra
 addEventListener('message', ev => {
@@ -510,6 +557,7 @@ function recarregarEtfs() {
   document.body.appendChild(s);
 }
 setInterval(() => { recarregar(); recarregarEtfs(); }, 60000);
+addEventListener('visibilitychange', () => { if (!document.hidden) { recarregar(); recarregarEtfs(); } });
 
 cabecalho(); desenhar();
 </script>
